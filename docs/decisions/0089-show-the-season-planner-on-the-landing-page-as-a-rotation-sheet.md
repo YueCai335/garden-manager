@@ -1,6 +1,6 @@
 # ADR-0089: Show the Season Planner on the Landing Page as a Rotation Sheet
 
-- Status: Accepted on 2026-12-15. Not implemented.
+- Status: Accepted on 2026-12-15. Implemented on 2026-12-15.
 - Date: 2026-12-15
 - Amends: [ADR-0073](0073-separate-the-landing-page-and-use-a-textured-deep-green-look.md)
   (phase S6b): the form of the Season Planner showcase was left open. This ADR
@@ -172,8 +172,11 @@ would advertise a feature the release does not offer.
 ## Consequences
 
 - The landing page has three animated showcases on one shared frame and step
-  card style. Their shared parts may move into one shared module during the
-  build.
+  card style. The Season Planner module composes the frame, strip, step
+  cards, and buttons from the AI Note module with CSS Modules `composes`, so a
+  change there reaches both sections.
+- Every landing section is now a showcase, so the plain text-and-bullets
+  section and its styles leave the landing page.
 - The landing sample adds Bean and two earlier seasons to the backyard. This
   data stays in the landing code and does not follow the demo workspace.
 - The section adds no image download. It reuses the hero still for the lane

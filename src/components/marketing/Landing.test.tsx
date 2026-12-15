@@ -102,3 +102,18 @@ it("plays another AI Note sample from its button, and Replay keeps it, with redu
   expect(within(section).getByRole("img", { name: /^Sample note: “Planted 6 lettuce/ })).toHaveAttribute("data-state", "saved");
   vi.unstubAllGlobals();
 });
+
+it("shows the Season Planner showcase on its final plan when the browser cannot play it", () => {
+  // jsdom has no IntersectionObserver, like reduced motion: the section shows the end state.
+  renderLanding();
+  const section = screen.getByRole("article", { name: "Plan next season around crop rotation" });
+  expect(within(section).getAllByRole("listitem").map((item) => item.querySelector("b")?.textContent)).toEqual(["What each bed grew", "Repeats get flagged", "Plan where it fits"]);
+  const sheet = within(section).getByRole("img", { name: /^Sample rotation sheet for the backyard/ });
+  expect(sheet).toHaveAttribute("data-state", "finished");
+  expect(sheet).toHaveAccessibleName(/Tomato in Raised bed 1 is flagged nightshade again: it grew here in 2026/);
+  expect(within(sheet).getByText("5 of 5 planned")).toBeInTheDocument();
+  expect(within(section).getByText("The rotation check is a rule, not a guess. It runs on your own planting history.")).toBeInTheDocument();
+  expect(within(section).getByRole("link", { name: "Try it" })).toHaveAttribute("href", "/season");
+  // ADR-0087 keeps the frozen Allocation Assistant off the landing page.
+  expect(section).not.toHaveTextContent(/AI assistant/i);
+});

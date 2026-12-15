@@ -1,0 +1,229 @@
+/* The landing Season Planner section (ADR-0089): the AI Note section's textured frame, strip, and
+   step cards (composed from its module, so the two stay in step), above a white stage with a
+   rotation sheet. The 2027 plan lane is a dark slab cut from the hero photo that stands out of the
+   sheet above and below, as on the Next Season page (ADR-0082). On a phone the sheet becomes one
+   card per area under a dark plan tile. Amber marks a repeat, as in the app. No lime here. */
+.band {
+  composes: band from "./AiNoteShowcase.module.css";
+  --warn: var(--color-warning, #8a4b08);
+  --warn-surface: var(--color-warning-surface, #fff7e8);
+  --warn-line: #e9b765;
+  --line: #ececea;
+  --texture-lane: linear-gradient(170deg, rgb(9 24 15 / 40%), rgb(9 24 15 / 18%) 50%, rgb(9 24 15 / 46%)), url("/landing/hero-still.webp") 62% 30% / 320% no-repeat #24452f;
+  /* Sheet geometry: row height, and the two plan columns the lane covers. */
+  --row: 58px;
+  --plan: 118px;
+  --note: 178px;
+  height: 720px;
+}
+/* A wider title column than the AI Note's, so this longer headline stays on two lines. */
+.strip { composes: strip from "./AiNoteShowcase.module.css"; grid-template-columns: 400px minmax(0, 1fr); }
+.kicker { composes: kicker from "./AiNoteShowcase.module.css"; }
+.steps { composes: steps from "./AiNoteShowcase.module.css"; }
+.step { composes: step from "./AiNoteShowcase.module.css"; }
+.num { composes: num from "./AiNoteShowcase.module.css"; }
+.on { composes: on from "./AiNoteShowcase.module.css"; }
+.done { composes: done from "./AiNoteShowcase.module.css"; }
+.ctas { composes: ctas from "./AiNoteShowcase.module.css"; }
+.solid { composes: solid from "./AiNoteShowcase.module.css"; }
+.ghost { composes: ghost from "./AiNoteShowcase.module.css"; }
+
+/* ---------- Stage ---------- */
+.stage {
+  composes: stage from "./AiNoteShowcase.module.css";
+  gap: 0;
+}
+.head, .sheet, .footer { position: relative; width: 100%; max-width: 1000px; margin: 0 auto; }
+.head { display: flex; align-items: baseline; gap: 12px; }
+.head b { font-size: 18px; font-weight: 500; }
+.head > span { color: var(--muted); font-size: 13px; }
+.sample { margin-left: 8px; color: var(--brand); font-size: 11.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; }
+.sample small { margin-left: 6px; color: var(--muted); font-size: inherit; font-weight: 500; letter-spacing: 0.04em; text-transform: none; }
+
+/* The sheet: rows are planting areas, columns are seasons, then the two plan columns. */
+.sheet {
+  margin: 32px auto 30px;
+  border: 1px solid #dededb;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 18px 40px -30px rgb(0 0 0 / 30%);
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 156px repeat(3, minmax(0, 1fr)) var(--plan) var(--note);
+  align-items: center;
+  height: var(--row);
+  padding-left: 18px;
+  border-top: 1px solid var(--line);
+}
+.th { height: 44px; border-top: 0; color: #6f6f73; font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.th .year { transition: color 0.3s; }
+.th .year.lit { color: var(--brand); }
+.idx { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #f1f1ef; color: var(--muted); font-size: 11.5px; }
+.area b { display: block; font-size: 14.5px; font-weight: 500; }
+.area span { color: var(--muted); font-size: 12.5px; }
+
+/* A season's plant: its colour dot, its name, and its crop family on a second line. */
+.cell {
+  justify-self: start;
+  display: grid;
+  grid-template-columns: 11px auto;
+  column-gap: 8px;
+  align-items: center;
+  margin-left: -9px;
+  padding: 5px 12px 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.25;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.35s, transform 0.45s var(--ease), background-color 0.3s, border-color 0.3s;
+}
+.cell.shown { opacity: 1; transform: none; }
+.cell small { grid-column: 2; color: #8d8d91; font-size: 12px; transition: color 0.3s; }
+.cell em { display: none; }
+.short { display: none; }
+.cell.scan { border-color: #cfcfcc; background: #f6f6f4; }
+.cell.hit { border-color: var(--warn-line); background: var(--warn-surface); }
+.cell.hit small { color: var(--warn); font-weight: 500; }
+.dot { display: inline-block; flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--fill); box-shadow: inset 0 0 0 1.5px var(--stroke); }
+
+/* The 2027 lane: one textured slab behind the two plan columns, standing out of the sheet. */
+.lane {
+  position: absolute;
+  top: -26px;
+  bottom: -22px;
+  right: -14px;
+  width: calc(var(--plan) + var(--note) + 14px);
+  border-radius: 18px;
+  background: var(--texture-lane);
+  box-shadow: 0 30px 60px -30px rgb(14 29 20 / 75%), inset 0 1px 0 rgb(255 255 255 / 14%);
+}
+.laneHead { position: relative; grid-column: 6 / span 2; align-self: stretch; color: #ffffff; }
+.laneHead > div { position: absolute; left: 20px; right: 34px; bottom: 6px; letter-spacing: 0; text-transform: none; }
+.laneHead p { margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; }
+.laneYear { display: flex; align-items: flex-end; gap: 12px; }
+.laneYear strong { font-family: var(--display); font-size: 34px; font-weight: 500; line-height: 1; letter-spacing: -0.03em; }
+.laneYear span { margin-left: auto; padding-bottom: 3px; font-size: 12px; font-weight: 500; }
+.bar { height: 3px; margin-top: 7px; border-radius: 2px; background: rgb(255 255 255 / 22%); }
+.bar i { display: block; height: 100%; border-radius: 2px; background: #ffffff; transition: width 0.5s var(--ease); }
+.row:not(.th) .plan, .row:not(.th) .note { position: relative; z-index: 1; }
+.row:not(.th)::after { content: ""; position: absolute; right: -14px; bottom: -1px; width: calc(var(--plan) + var(--note) + 14px); border-top: 1px solid rgb(255 255 255 / 12%); z-index: 1; }
+.row:last-child::after { display: none; }
+
+.plan { display: flex; align-items: center; padding-left: 20px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; color: #ffffff; font-size: 15px; font-weight: 500; white-space: nowrap; animation: pop 0.4s var(--ease) both; }
+.chip .dot { width: 12px; height: 12px; box-shadow: 0 0 0 2px rgb(255 255 255 / 85%); }
+.chip.glide { animation: glide 0.8s var(--ease) both; }
+.choose { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border: 1px dashed rgb(255 255 255 / 55%); border-radius: 999px; color: rgb(255 255 255 / 90%); font-size: 13px; white-space: nowrap; }
+@keyframes pop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes glide { from { transform: translateY(calc(-1 * var(--row))); } to { transform: none; } }
+
+/* The check's verdict: amber when the family repeats, white "Fits" when it rested. */
+.note { display: flex; align-items: center; padding-left: 4px; }
+.tag { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; animation: slide 0.35s var(--ease) both; }
+.tag svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.repeat { background: var(--warn-surface); color: var(--warn); }
+.fits { background: rgb(255 255 255 / 92%); color: var(--brand); }
+.reason { display: none; }
+@keyframes slide { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
+
+/* The wire from a flagged plant back to the season that caused it. */
+.wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+.wire path { fill: none; stroke: var(--warn); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1; animation: draw 0.7s var(--ease) both; }
+.wire circle { fill: var(--warn); stroke: #ffffff; stroke-width: 2; animation: appear 0.25s 0.6s both; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Footer ---------- */
+.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+.summary { margin: 0; color: var(--muted); font-size: 13.5px; opacity: 0; transition: opacity 0.6s; }
+.summary.shown { opacity: 1; }
+
+/* ---------- Tablets: the strip stacks (from the AI Note module); the sheet and lane narrow ---------- */
+@media (max-width: 860px) {
+  .band { height: auto; --row: 56px; --plan: 120px; --note: 44px; }
+  .strip { grid-template-columns: minmax(0, 1fr); }
+  .stage { padding: 20px 16px 18px; }
+  .sample small { display: none; }
+  .row { grid-template-columns: 30px 112px repeat(3, minmax(0, 1fr)) var(--plan) var(--note); padding-left: 12px; }
+  .th { font-size: 11px; letter-spacing: 0.04em; }
+  .area b { font-size: 13.5px; }
+  .cell { padding: 4px 8px 4px 7px; font-size: 13px; }
+  .cell small { font-size: 11px; }
+  .long { display: none; }
+  .short { display: inline; }
+  .laneHead > div { left: 14px; right: 26px; }
+  /* The narrow lane puts the count under the year, so the lane rises higher to hold it. */
+  .sheet { margin-top: 48px; }
+  .lane { top: -42px; }
+  .laneYear { display: block; }
+  .laneYear strong { display: block; font-size: 28px; }
+  .laneYear > span { display: block; margin: 0; padding: 3px 0 0; font-size: 11.5px; }
+  .laneYear .check { display: none; }
+  .plan { padding-left: 14px; }
+  .chip { font-size: 14px; gap: 6px; }
+  .note { padding-left: 0; }
+  .tag { width: 22px; padding: 0; justify-content: center; }
+  .tag > span { display: none; }
+}
+
+/* ---------- Phones: a dark plan tile on top and one card per area (ADR-0089) ---------- */
+@media (max-width: 520px) {
+  .stage { padding: 16px 12px; }
+  .head { margin: 0 4px; gap: 8px; }
+  .head b { font-size: 16px; }
+  .head > span { font-size: 12px; }
+  .sample { margin-left: auto; font-size: 10.5px; }
+  .sheet { margin: 12px 0 16px; border: 0; background: none; box-shadow: none; }
+  .lane, .wire, .row:not(.th)::after { display: none; }
+  .th { display: block; height: auto; padding: 0; }
+  .th > :not(.laneHead) { display: none; }
+  .laneHead { padding: 12px 14px 14px; border-radius: 14px; background: var(--texture-lane); }
+  .laneHead > div { position: static; }
+  .laneYear { display: flex; }
+  .laneYear strong { font-size: 30px; }
+  .laneYear > span { margin-left: auto; padding: 0 0 3px; font-size: 12px; }
+  .laneYear .check { display: inline; }
+  .row:not(.th) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: "area area plan" "y0 y1 y2" "note note note";
+    gap: 8px 4px;
+    height: auto;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid #dededb;
+    border-radius: 14px;
+    background: #ffffff;
+    transition: border-color 0.3s;
+  }
+  .row.flagged { border-color: var(--warn-line); }
+  .idx, .area span { display: none; }
+  .area { grid-area: area; }
+  .area b { font-size: 14px; }
+  .cell { display: flex; gap: 5px; justify-self: stretch; min-width: 0; margin: 0; padding: 3px 6px; border-radius: 8px; background: #f6f6f4; font-size: 12px; white-space: nowrap; }
+  .y0 { grid-area: y0; }
+  .y1 { grid-area: y1; }
+  .y2 { grid-area: y2; }
+  .cell small { display: none; }
+  .cell em { display: inline; margin-left: auto; color: #8d8d91; font-size: 10.5px; font-style: normal; }
+  .cell.hit { color: var(--warn); font-weight: 500; }
+  .dot { width: 10px; height: 10px; }
+  .plan { grid-area: plan; justify-self: end; padding: 0; }
+  .chip { height: 28px; padding: 0 10px; border-radius: 999px; background: var(--texture-lane); font-size: 13px; gap: 6px; }
+  .chip.glide { animation: pop 0.4s var(--ease) both; }
+  .chip .dot { width: 10px; height: 10px; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 85%); }
+  .choose { height: 28px; border-color: #b9b9b6; color: var(--muted); }
+  .note { grid-area: note; padding: 0; }
+  .note:empty { display: none; }
+  .tag { width: auto; height: auto; padding: 0; background: none; font-size: 12.5px; }
+  .tag > span, .reason { display: inline; }
+  .footer .summary { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .band *,
+  .band *::before,
+  .band *::after { transition: none !important; animation: none !important; }
+}

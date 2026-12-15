@@ -206,6 +206,54 @@ test("on a phone the AI Note showcase stacks its records under the note without 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+test("the Season Planner showcase flags a repeated crop family once in view, then ends on a full plan", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const section = page.getByRole("article", { name: "Plan next season around crop rotation" });
+  const sheet = section.getByRole("img", { name: /^Sample rotation sheet for the backyard/ });
+  // It waits off screen, then plays once the stage scrolls into view.
+  await expect(sheet).toHaveAttribute("data-state", "ready");
+  await sheet.scrollIntoViewIfNeeded();
+  await expect(sheet).toHaveAttribute("data-state", "flagged", { timeout: 15_000 });
+  // The tomato on Raised bed 1 repeats 2026's nightshade; a wire links it to that season.
+  const bed1 = sheet.locator("[data-area=bed-1]");
+  await expect(bed1.getByText("Nightshade again", { exact: true })).toBeVisible();
+  await expect(sheet.getByText("1 of 5 planned · 1 to check")).toBeVisible();
+  // The wire is level (same row), so its end dot is what shows: it sits just past the 2026 cell.
+  const end = sheet.locator("[data-part=wire] circle");
+  await expect(end).toBeVisible();
+  const flagged = (await bed1.locator("[data-year='2026']").boundingBox())!;
+  const dot = (await end.boundingBox())!;
+  expect(dot.x + dot.width / 2).toBeGreaterThanOrEqual(flagged.x + flagged.width);
+  expect(dot.y).toBeGreaterThan(flagged.y);
+  expect(dot.y + dot.height).toBeLessThan(flagged.y + flagged.height);
+
+  await expect(sheet).toHaveAttribute("data-state", "finished", { timeout: 15_000 });
+  await expect(sheet.getByText("5 of 5 planned")).toBeVisible();
+  await expect(sheet.locator("[data-area=bed-2]").getByText("Tomato", { exact: true }).last()).toBeVisible();
+  await expect(sheet.getByText("Fits", { exact: true })).toHaveCount(3);
+  await expect(sheet.locator("[data-part=wire]")).toHaveCount(0);
+  await expect(section.getByText("The rotation check is a rule, not a guess. It runs on your own planting history.")).toBeVisible();
+});
+
+test("on a phone the Season Planner shows a plan tile and one card per planting area", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const sheet = page.getByRole("article", { name: "Plan next season around crop rotation" }).getByRole("img", { name: /^Sample rotation sheet/ });
+  await sheet.scrollIntoViewIfNeeded();
+  await expect(sheet).toHaveAttribute("data-state", "finished");
+  // The plan tile sits above the cards, and each card stacks under the one before.
+  const tile = (await sheet.getByText("5 of 5 planned").boundingBox())!;
+  const first = (await sheet.locator("[data-area=bed-1]").boundingBox())!;
+  const second = (await sheet.locator("[data-area=bed-2]").boundingBox())!;
+  expect(first.y).toBeGreaterThan(tile.y);
+  expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
+  // On a card, "Fits" says which family the bed rested from.
+  await expect(sheet.locator("[data-area=bed-2]").getByText("· rested from nightshade")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 test("the landing page has a social preview and in-page section links", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");

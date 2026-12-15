@@ -131,7 +131,7 @@ changes, mark the old record as superseded and add a new record.
 | [ADR-0086](0086-open-the-public-note-demo-on-its-safety-record.md) | Open the public note demo on its safety record | Accepted 2026-11-21; preview check passed and the public demo opened at a limit of 300 on 2026-11-23 |
 | [ADR-0087](0087-focus-the-portfolio-release-on-garden-operations-and-ai-notes.md) | Focus the portfolio release on garden operations and AI Garden Note | Accepted 2026-11-25. Product changes are pending. |
 | [ADR-0088](0088-show-the-ai-note-on-the-landing-page-as-a-live-split.md) | Show the AI Note on the landing page as a live split | Accepted 2026-11-25, amended 2026-11-26 |
-| [ADR-0089](0089-show-the-season-planner-on-the-landing-page-as-a-rotation-sheet.md) | Show the Season Planner on the landing page as a rotation sheet | Accepted 2026-12-15; not implemented |
+| [ADR-0089](0089-show-the-season-planner-on-the-landing-page-as-a-rotation-sheet.md) | Show the Season Planner on the landing page as a rotation sheet | Accepted and implemented 2026-12-15 |
 
 ## Interview Use
 

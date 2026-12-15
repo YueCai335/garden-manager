@@ -8,11 +8,11 @@ export type LandingFeature = {
   label: string;
   title: string;
   links: { label: string; href: string }[];
-} & (
-  | { text: string; points: string[] }
-  /** A section with a guided showcase: numbered steps beside an animation, then one summary line. */
-  | { showcase: "garden-plan" | "ai-note"; steps: { title: string; text: string }[]; summary: string }
-);
+  /** Each section is a guided showcase: numbered steps beside an animation, then one summary line. */
+  showcase: "garden-plan" | "ai-note" | "season-planner";
+  steps: { title: string; text: string }[];
+  summary: string;
+};
 
 /**
  * The landing sections in the order of a growing season: plan the garden, log the work,
@@ -51,11 +51,15 @@ export const landingFeatures: LandingFeature[] = [
     id: "season-planner",
     label: "Season Planner",
     title: "Plan next season around crop rotation",
-    text: "See where each crop can go next year, with the rotation rules applied to your own planting history.",
-    points: [
-      "Flags a crop family that returns to the same area too soon",
-      "An AI assistant drafts where each crop can go, and you approve the plan",
+    showcase: "season-planner",
+    // The three steps match the showcase's sequence: the history, the flag, the plan (ADR-0089).
+    // The rotation check is deterministic; the frozen Allocation Assistant is not shown (ADR-0087).
+    steps: [
+      { title: "What each bed grew", text: "Three seasons of records, one row per planting area." },
+      { title: "Repeats get flagged", text: "A crop family back in the same bed within three seasons." },
+      { title: "Plan where it fits", text: "Move it to a bed that rested from that family." },
     ],
+    summary: "The rotation check is a rule, not a guess. It runs on your own planting history.",
     links: [{ label: "Try it", href: "/season" }],
   },
 ];

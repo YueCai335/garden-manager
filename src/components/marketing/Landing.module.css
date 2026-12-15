@@ -149,41 +149,9 @@
 .records b { display: block; font-weight: 600; }
 .records span { color: rgb(255 255 255 / 78%); }
 
-/* Feature sections on the neutral page: one full-width section each, stacked in the header's
-   order. Garden Plan (ADR-0084) and AI Note (ADR-0088) play showcases; the others are text and "Try it" until theirs are designed. */
+/* Feature sections on the neutral page: one full-width showcase each, stacked in the header's
+   order: Garden Plan (ADR-0084), AI Note (ADR-0088), and Season Planner (ADR-0089). */
 .features { padding: 24px 0 64px; }
-.feature {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 48px;
-  padding: 72px 0;
-  border-top: 1px solid #e3e3e1;
-  /* Leaves room for the fixed header when a header link jumps here. */
-  scroll-margin-top: 88px;
-}
-.feature:first-child,
-.showcase + .feature { border-top: 0; }
-.kicker { margin: 0 0 14px; color: #1f4230; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
-.kicker span { margin-right: 10px; color: #8d8d91; }
-.feature h2 { max-width: 16ch; margin: 0; color: #173322; font-family: var(--display); font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-weight: 500; line-height: 1.05; letter-spacing: -0.025em; text-wrap: balance; }
-.featureText { max-width: 52ch; margin: 0 0 22px; color: #5f5f63; font-size: 17px; line-height: 1.55; }
-.points { display: grid; gap: 10px; margin: 0 0 28px; padding: 0; list-style: none; }
-.points li { position: relative; padding-left: 22px; color: #18181a; font-size: 16px; line-height: 1.5; }
-.points li::before { content: ""; position: absolute; top: 0.55em; left: 2px; width: 8px; height: 8px; border-radius: 50%; background: #1f4230; }
-.featureLinks { display: flex; flex-wrap: wrap; gap: 12px; }
-.secondary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 20px;
-  border: 1px solid #1f4230;
-  border-radius: 999px;
-  color: #1f4230;
-  font-weight: 600;
-  text-decoration: none;
-}
-.secondary:hover { background: #1f4230; color: #ffffff; }
-.features :focus-visible { outline-color: #1f4230; }
 
 /* Footer */
 .footerGrid {
@@ -239,7 +207,6 @@
   .siteNav { display: none; }
   .heroGrid { grid-template-columns: 1fr; gap: 36px; padding: 112px 0 48px; }
   .features { padding: 8px 0 40px; }
-  .feature { grid-template-columns: 1fr; gap: 16px; padding: 48px 0; }
   .footerGrid { grid-template-columns: 1fr 1fr; padding-top: 56px; }
   .footerGrid > :first-child { grid-column: 1 / -1; }
 }
