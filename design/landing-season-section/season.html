@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing · 03 Season Planner mockup</title>
+<!-- The mockup loads fonts from Google; the app self-hosts them with next/font. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..600&family=Instrument+Sans:wght@400..700&display=swap">
+<style>
+:root {
+  --page: #f4f4f3; --ink: #18181a; --muted: #5f5f63; --line: #ececea; --brand: #1f4230; --brand-hover: #285239; --brand-head: #173322;
+  --texture: linear-gradient(100deg, rgb(9 24 15 / 58%), rgb(9 24 15 / 28%) 55%, rgb(9 24 15 / 42%)), url("../../public/landing/hero-still.webp") center / cover no-repeat #1d3a28;
+  --texture-lane: linear-gradient(170deg, rgb(9 24 15 / 40%), rgb(9 24 15 / 18%) 50%, rgb(9 24 15 / 46%)), url("../../public/landing/hero-still.webp") 62% 30% / 320% no-repeat #24452f;
+  --warn: #b45309; --warn-bg: #fdf1dc; --warn-line: #e9b765;
+  --ease: cubic-bezier(0.65, 0, 0.2, 1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: "Instrument Sans", system-ui, sans-serif; }
+.tools { width: min(1180px, calc(100% - 32px)); margin: 20px auto 12px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 13px; color: var(--muted); }
+.tools button { font: inherit; padding: 6px 12px; border-radius: 999px; border: 1px solid #d6d6d3; background: #fff; cursor: pointer; color: var(--ink); }
+
+/* ---------- Band: same 16 px textured frame as sections 01 and 02 ---------- */
+.band { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 8px; grid-template-rows: 172px minmax(0, 1fr); width: min(1180px, calc(100% - 32px)); height: 700px; margin: 0 auto 64px; padding: 16px; border-radius: 28px; background: var(--texture); }
+.strip { position: relative; z-index: 1; display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 28px; align-items: center; padding: 26px 26px 26px 34px; border-radius: 22px; color: #fff; }
+.kicker { margin: 0 0 14px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; }
+.kicker span { margin-right: 10px; }
+.strip h2 { margin: 0; font-family: "Bricolage Grotesque", sans-serif; font-size: 40px; font-weight: 500; line-height: 1; letter-spacing: -0.03em; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.step { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-content: start; min-height: 108px; padding: 12px 12px 12px 10px; border: 1px solid rgb(255 255 255 / 16%); border-radius: 14px; background: rgb(255 255 255 / 7%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%); opacity: 0.62; -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2); transition: background-color .35s, opacity .35s, border-color .35s; }
+.step.done { opacity: 1; }
+.step.on { opacity: 1; border-color: rgb(255 255 255 / 48%); background: rgb(255 255 255 / 16%); }
+.num { display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid rgb(255 255 255 / 75%); border-radius: 50%; font-size: 12.5px; font-weight: 600; transition: background-color .3s, color .3s; }
+.step.on .num { background: #fff; color: var(--brand-head); }
+.step b { display: block; margin: 3px 0; font-size: 16.5px; font-weight: 500; }
+.step p { margin: 0; color: rgb(255 255 255 / 80%); font-size: 14px; line-height: 1.5; }
+
+/* ---------- White stage ---------- */
+.stage { position: relative; border-radius: 18px; background: #fff; background-image: radial-gradient(#e4e4e2 1px, transparent 1.2px); background-size: 22px 22px; --gx: max(32px, calc((100% - 1000px) / 2)); }
+.head { position: absolute; left: var(--gx); right: var(--gx); top: 22px; display: flex; align-items: baseline; gap: 12px; }
+.head b { font-size: 18px; font-weight: 500; }
+.head span { font-size: 13px; color: var(--muted); }
+.head .lbl { margin-left: 8px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--brand); }
+.head .lbl small { font-size: inherit; font-weight: 500; letter-spacing: 0.04em; text-transform: none; color: var(--muted); margin-left: 6px; }
+
+/* The sheet: rows are planting areas, columns are seasons. The 2027 lane overlaps its right edge. */
+.sheet { position: absolute; left: var(--gx); right: calc(var(--gx) + 14px); top: 66px; border: 1px solid #dededb; border-radius: 16px; background: #fff; box-shadow: 0 18px 40px -30px rgb(0 0 0 / 30%); --lane: 300px; }
+.row { display: grid; grid-template-columns: 34px 160px repeat(3, minmax(0, 1fr)) var(--lane); align-items: center; height: 60px; padding-left: 18px; border-top: 1px solid var(--line); }
+.row.th { height: 44px; border-top: 0; font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #6f6f73; }
+.th .yr { transition: color .3s; }
+.th .yr.on { color: var(--brand); }
+.idx { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #f1f1ef; font-size: 11.5px; color: var(--muted); }
+.area b { display: block; font-size: 14.5px; font-weight: 500; }
+.area span { font-size: 12.5px; color: var(--muted); }
+.cell { justify-self: start; display: grid; grid-template-columns: 11px auto; column-gap: 8px; align-items: center; padding: 5px 12px 5px 9px; margin-left: -9px; border: 1px solid transparent; border-radius: 12px; font-size: 14px; line-height: 1.25; opacity: 0; transform: translateY(4px); transition: opacity .35s, transform .45s var(--ease), background-color .3s, border-color .3s; }
+.cell.on { opacity: 1; transform: none; }
+.dot { width: 11px; height: 11px; border-radius: 50%; background: var(--f); box-shadow: inset 0 0 0 1.5px var(--s); flex: none; }
+.cell small { grid-column: 2; font-size: 12px; color: #8d8d91; transition: color .3s; }
+.cell.hit { border-color: var(--warn-line); background: var(--warn-bg); }
+.cell.hit small { color: var(--warn); font-weight: 500; }
+.cell.scan { border-color: #cfcfcc; background: #f6f6f4; }
+
+/* The 2027 lane: one textured slab that stands out of the sheet above and below, as on the real page (ADR-0082). */
+.lane { position: absolute; top: -26px; bottom: -22px; right: -14px; width: calc(var(--lane) + 14px); border-radius: 18px; background: var(--texture-lane); color: #fff; box-shadow: 0 30px 60px -30px rgb(14 29 20 / 75%), inset 0 1px 0 rgb(255 255 255 / 14%); }
+.lhead { height: 70px; padding: 14px 20px 0; }
+.lhead .k { font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: .85; }
+.lhead .y { display: flex; align-items: flex-end; gap: 12px; }
+.lhead .y strong { font-family: "Bricolage Grotesque", sans-serif; font-size: 34px; font-weight: 500; line-height: 1; letter-spacing: -0.03em; }
+.lhead .y small { margin-left: auto; padding-bottom: 3px; font-size: 12px; opacity: .9; }
+.bar { height: 3px; margin: 7px 20px 0; border-radius: 2px; background: rgb(255 255 255 / 22%); }
+.bar i { display: block; height: 100%; width: 0; border-radius: 2px; background: #fff; transition: width .5s var(--ease); }
+.lrows { position: absolute; left: 0; right: 0; top: 70px; }
+.lrow { position: relative; height: 60px; display: flex; align-items: center; padding: 0 20px; border-top: 1px solid rgb(255 255 255 / 12%); }
+.choose { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px dashed rgb(255 255 255 / 55%); border-radius: 999px; font-size: 13px; color: rgb(255 255 255 / 90%); transition: opacity .3s; }
+.plant { position: absolute; left: 20px; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; opacity: 0; transform: scale(.9); transition: opacity .3s, transform .4s var(--ease), top .8s var(--ease); }
+.plant.on { opacity: 1; transform: none; }
+.plant .dot { width: 12px; height: 12px; box-shadow: 0 0 0 2px rgb(255 255 255 / 85%); }
+.flag, .fit { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 500; opacity: 0; transform: translateX(-4px); transition: opacity .3s, transform .35s var(--ease); }
+.flag { background: var(--warn-bg); color: var(--warn); }
+.fit { background: rgb(255 255 255 / 92%); color: var(--brand); }
+.flag.on, .fit.on { opacity: 1; transform: none; }
+.flag svg, .fit svg { width: 12px; height: 12px; }
+
+/* The wire from a flagged plant back to the season that caused it. */
+.wire { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 3; }
+.wire path { fill: none; stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 4 4; stroke-linecap: round; }
+.wire circle { fill: var(--warn); stroke: #fff; stroke-width: 2; }
+
+/* ---------- Stage footer ---------- */
+.foot { position: absolute; left: var(--gx); right: var(--gx); bottom: 22px; display: flex; align-items: center; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 20px; border-radius: 999px; font: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer; text-decoration: none; }
+.btn.solid { border: 0; background: var(--brand); color: #fff; }
+.btn.solid:hover { background: var(--brand-hover); }
+.btn.ghost { border: 1px solid var(--brand); background: #fff; color: var(--brand); }
+.btn.ghost:hover { background: var(--brand); color: #fff; }
+.btn svg { width: 15px; height: 15px; }
+.summary { margin-left: auto; font-size: 13.5px; color: var(--muted); opacity: 0; transition: opacity .6s; }
+.summary.on { opacity: 1; }
+.summary b { color: var(--ink); font-weight: 500; }
+.cell .short { display: none; }
+
+/* ---------- Tablet: the strip stacks as in section 02; the sheet and lane narrow ---------- */
+@media (max-width: 860px) {
+  .band { height: auto; grid-template-rows: auto auto; }
+  .strip { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 26px 22px 20px; }
+  .strip h2 { font-size: 36px; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .step { min-height: 0; height: 44px; align-items: center; align-content: center; }
+  .step p { display: none; }
+  .step b { margin: 0; font-size: 15px; }
+  .stage { height: 516px; --gx: 24px; }
+  .row.th { font-size: 11px; letter-spacing: 0.04em; }
+  .lhead .chk { display: none; }
+  .head .lbl small { display: none; }
+  .sheet { --lane: 196px; }
+  .row { grid-template-columns: 30px 112px repeat(3, minmax(0, 1fr)) var(--lane); padding-left: 12px; }
+  .area b { font-size: 13.5px; }
+  .cell { font-size: 13px; padding: 4px 8px 4px 7px; }
+  .cell small { font-size: 11px; }
+  .cell .long { display: none; }
+  .cell .short { display: inline; }
+  .lhead { padding: 14px 14px 0; }
+  .lhead .y strong { font-size: 28px; }
+  .bar { margin: 7px 14px 0; }
+  .plant { left: 14px; font-size: 14px; gap: 6px; }
+  .lrow { padding: 0 14px; }
+  .flag span { display: none; }
+  .summary { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="tools">
+  <span>Mockup · Landing 03 Season Planner · direction B (rotation sheet with a 2027 lane)</span>
+  <button onclick="play()">Replay</button>
+  <button onclick="show('flag')">Jump to the flag</button>
+  <button onclick="show('final')">Jump to the end</button>
+</div>
+
+<section class="band" id="season-planner" aria-labelledby="season-title">
+  <div class="strip">
+    <div>
+      <p class="kicker"><span>03</span>Season Planner</p>
+      <h2 id="season-title">Plan next season around crop rotation</h2>
+    </div>
+    <ol class="steps">
+      <li class="step"><span class="num">01</span><div><b>What each bed grew</b><p>Three seasons of records, one row per planting area.</p></div></li>
+      <li class="step"><span class="num">02</span><div><b>Repeats get flagged</b><p>A crop family back in the same bed within three seasons.</p></div></li>
+      <li class="step"><span class="num">03</span><div><b>Plan where it fits</b><p>Move it to a bed that rested from that family.</p></div></li>
+    </ol>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="head">
+      <b>Backyard</b><span>5 planting areas</span>
+      <span class="lbl">Sample garden<small>the backyard from 01</small></span>
+    </div>
+
+    <div class="sheet" id="sheet">
+      <div class="row th">
+        <span></span><span>Planting area</span>
+        <span class="yr" data-y="0">2024</span><span class="yr" data-y="1">2025</span><span class="yr" data-y="2">2026</span>
+        <span></span>
+      </div>
+      <div id="rows"></div>
+
+      <div class="lane" id="lane">
+        <div class="lhead">
+          <div class="k">Planting plan</div>
+          <div class="y"><strong>2027</strong><small id="count">0 of 5 planned</small></div>
+        </div>
+        <div class="bar"><i id="bar"></i></div>
+        <div class="lrows" id="lrows"></div>
+      </div>
+      <svg class="wire" id="wire"></svg>
+    </div>
+
+    <div class="foot">
+      <a class="btn solid" href="#">Try it</a>
+      <button class="btn ghost" onclick="play()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M12.5 1.8v2.6H9.9"/></svg>Replay</button>
+      <p class="summary" id="summary"><b>The rotation check is a rule, not a guess.</b> It runs on your own planting history.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+/* Plant colors from the app's shared palette (ADR-0076): the five plants of section 01 keep
+   its colors, and Bean takes a palette color those five do not use. */
+const P = {
+  tomato:   { name: "Tomato",   fam: "nightshade", f: "#f0c6c7", s: "#ab4e59" },
+  lettuce:  { name: "Lettuce",  fam: "leafy",      f: "#e1e1b3", s: "#777923" },
+  bean:     { name: "Bean",     fam: "legume",     f: "#c0dde2", s: "#1a7888" },
+  carrot:   { name: "Carrot",   fam: "root",       f: "#f1ceb0", s: "#9f632f" },
+  basil:    { name: "Basil",    fam: null,         f: "#c6e2ca", s: "#438054" },
+  marigold: { name: "Marigold", fam: null,         f: "#f6c39a", s: "#93571f" },
+};
+const FAM = { nightshade: "Nightshade", leafy: "Leafy green", legume: "Legume", root: "Root crop" };
+/* 2026 is the backyard drawn in section 01. 2024 and 2025 give each bed a clean rotation. */
+const AREAS = [
+  { name: "Raised bed 1", kind: "Raised bed",    hist: ["lettuce", "bean", "tomato"] },
+  { name: "Raised bed 2", kind: "Raised bed",    hist: ["bean", "carrot", "lettuce"] },
+  { name: "Pot 1",        kind: "Pot",           hist: ["basil", "basil", "basil"] },
+  { name: "Pot 2",        kind: "Pot",           hist: ["marigold", "marigold", "marigold"] },
+  { name: "In-ground bed", kind: "In-ground bed", hist: ["tomato", "lettuce", "carrot"] },
+];
+const icon = {
+  warn: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M6 1.6l4.7 8.4H1.3z"/><path d="M6 5v2.2M6 8.6v.1" stroke-linecap="round"/></svg>',
+  ok: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.3l2.3 2.2 4.7-5"/></svg>',
+};
+/* Herbs and flowers carry no rotation family, so the check never flags them. */
+const famLabel = (p) => (P[p].fam ? FAM[P[p].fam]
+  : `<span class="long">${p === "basil" ? "Herb" : "Flower"} · no family</span><span class="short">No family</span>`);
+
+const rowsEl = document.getElementById("rows");
+rowsEl.innerHTML = AREAS.map((a, r) => `
+  <div class="row">
+    <span class="idx">${r + 1}</span>
+    <span class="area"><b>${a.name}</b><span>${a.kind}</span></span>
+    ${a.hist.map((p, y) => `<span class="cell" data-r="${r}" data-y="${y}" style="--f:${P[p].f};--s:${P[p].s}"><i class="dot"></i>${P[p].name}<small>${famLabel(p)}</small></span>`).join("")}
+    <span></span>
+  </div>`).join("");
+
+const lrows = document.getElementById("lrows");
+lrows.innerHTML = AREAS.map(() => `<div class="lrow"><span class="choose">+ Choose a plant</span></div>`).join("");
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const steps = $$(".step");
+function setStep(n) { steps.forEach((s, i) => { s.classList.toggle("on", i === n); s.classList.toggle("done", i < n); }); }
+
+/* Plants on the lane are absolutely placed so one can glide from row to row. */
+const ROW_H = 60, LROW_TOP = 70;
+const chips = {};
+function chip(key, row) {
+  const el = document.createElement("span");
+  el.className = "plant";
+  el.style.setProperty("--f", P[key].f); el.style.setProperty("--s", P[key].s);
+  el.style.top = `${LROW_TOP + row * ROW_H + 18}px`;
+  el.innerHTML = `<i class="dot"></i>${P[key].name}<span class="flag">${icon.warn}<span></span></span><span class="fit">${icon.ok}Fits</span>`;
+  $("#lane").appendChild(el);
+  chips[key] = el;
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+  hideChoose(row);
+  return el;
+}
+function hideChoose(row) { $(".choose", lrows.children[row]).style.opacity = 0; }
+function showChoose(row) { $(".choose", lrows.children[row]).style.opacity = 1; }
+let planned = 0;
+function progress(n, check = 0) {
+  planned = n;
+  $("#bar").style.width = `${(n / AREAS.length) * 100}%`;
+  $("#count").innerHTML = `${n} of ${AREAS.length} planned${check ? `<span class="chk"> · ${check} to check</span>` : ""}`;
+}
+
+function drawWire(on) {
+  const svg = $("#wire");
+  if (!on) { svg.innerHTML = ""; return; }
+  const box = $("#sheet").getBoundingClientRect();
+  const from = chips.tomato.getBoundingClientRect();
+  const to = $('.cell[data-r="0"][data-y="2"]').getBoundingClientRect();
+  const x1 = from.left - box.left - 6, y1 = from.top - box.top + from.height / 2;
+  const x2 = to.right - box.left + 4, y2 = to.top - box.top + to.height / 2;
+  const mid = (x1 + x2) / 2;
+  svg.innerHTML = `<path d="M${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .7s var(--ease)"/><circle cx="${x2}" cy="${y2}" r="3.5" style="opacity:0;transition:opacity .3s .6s"/>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const p = $("path", svg); p.style.strokeDashoffset = 0;
+    p.addEventListener("transitionend", () => { p.style.transition = "none"; p.style.strokeDasharray = "4 4"; }, { once: true });
+    $("circle", svg).style.opacity = 1;
+  }));
+}
+
+let timers = [];
+const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+
+function reset() {
+  timers.forEach(clearTimeout); timers = [];
+  $$(".cell, .yr").forEach((e) => e.classList.remove("on", "hit", "scan"));
+  Object.values(chips).forEach((c) => c.remove());
+  for (const k in chips) delete chips[k];
+  AREAS.forEach((_, r) => showChoose(r));
+  drawWire(false); progress(0); setStep(-1);
+  $("#summary").classList.remove("on");
+}
+
+function flagTomato(on) {
+  const t = chips.tomato;
+  const flag = $(".flag", t);
+  $("span", flag).textContent = "Nightshade again";
+  flag.classList.toggle("on", on);
+  $('.cell[data-r="0"][data-y="2"]').classList.toggle("hit", on);
+  progress(on ? 1 : planned, on ? 1 : 0);
+  drawWire(on);
+}
+function fit(key) { $(".fit", chips[key]).classList.add("on"); }
+
+function play() {
+  reset();
+  /* 01: the history fills season by season. */
+  at(200, () => setStep(0));
+  [0, 1, 2].forEach((y) => at(500 + y * 650, () => {
+    $(`.yr[data-y="${y}"]`).classList.add("on");
+    AREAS.forEach((_, r) => at(r * 70, () => $(`.cell[data-r="${r}"][data-y="${y}"]`).classList.add("on")));
+  }));
+  at(2600, () => $$(".yr").forEach((e) => e.classList.remove("on")));
+  /* 02: a tomato lands on bed 1; the check reads that row's last three seasons and finds a nightshade in 2026. */
+  at(2700, () => setStep(1));
+  at(3000, () => chip("tomato", 0));
+  [0, 1].forEach((y) => at(3500 + y * 400, () => {
+    const c = $(`.cell[data-r="0"][data-y="${y}"]`);
+    c.classList.add("scan"); setTimeout(() => c.classList.remove("scan"), 380);
+  }));
+  at(4300, () => flagTomato(true));
+  /* 03: the tomato moves to a bed that rested from nightshades; the rest of the plan fills in. */
+  at(7200, () => { setStep(2); flagTomato(false); });
+  at(7500, () => { chips.tomato.style.top = `${LROW_TOP + 1 * ROW_H + 18}px`; hideChoose(1); showChoose(0); });
+  at(8300, () => { fit("tomato"); progress(1); });
+  at(8900, () => { chip("carrot", 0); progress(2); });
+  at(9300, () => fit("carrot"));
+  at(9700, () => { chip("bean", 4); progress(3); });
+  at(10100, () => fit("bean"));
+  at(10500, () => { chip("basil", 2); progress(4); });
+  at(10800, () => { chip("marigold", 3); progress(5); });
+  at(11400, () => { setStep(3); $("#summary").classList.add("on"); });
+}
+
+/* Debug jumps for screenshots. */
+function show(frame) {
+  observer.disconnect();
+  reset();
+  $$(".cell").forEach((e) => e.classList.add("on"));
+  if (frame === "flag") { setStep(1); chip("tomato", 0); at(60, () => flagTomato(true)); return; }
+  setStep(3);
+  chip("tomato", 1); chip("carrot", 0); chip("bean", 4); chip("basil", 2); chip("marigold", 3);
+  ["tomato", "carrot", "bean"].forEach(fit); progress(5);
+  $("#summary").classList.add("on");
+}
+window.show = show;
+
+const observer = new IntersectionObserver((entries, obs) => {
+  if (entries[0].isIntersecting) { play(); obs.disconnect(); }
+}, { threshold: 0.4 });
+observer.observe(document.getElementById("season-planner"));
+</script>
+</body>
+</html>

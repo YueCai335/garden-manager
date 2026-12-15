@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing · 03 Season Planner · phone options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..600&family=Instrument+Sans:wght@400..700&display=swap">
+<style>
+:root {
+  --page: #f4f4f3; --ink: #18181a; --muted: #5f5f63; --line: #ececea; --brand: #1f4230; --brand-head: #173322;
+  --texture: linear-gradient(100deg, rgb(9 24 15 / 58%), rgb(9 24 15 / 28%) 55%, rgb(9 24 15 / 42%)), url("../../public/landing/hero-still.webp") center / cover no-repeat #1d3a28;
+  --texture-lane: linear-gradient(170deg, rgb(9 24 15 / 40%), rgb(9 24 15 / 18%) 50%, rgb(9 24 15 / 46%)), url("../../public/landing/hero-still.webp") 62% 30% / 320% no-repeat #24452f;
+  --warn: #b45309; --warn-bg: #fdf1dc; --warn-line: #e9b765;
+  --ease: cubic-bezier(0.65, 0, 0.2, 1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: "Instrument Sans", system-ui, sans-serif; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 18px 24px 14px; font-size: 13px; color: var(--muted); }
+.tools button { font: inherit; padding: 6px 12px; border-radius: 999px; border: 1px solid #d6d6d3; background: #fff; cursor: pointer; color: var(--ink); }
+.tools button[aria-pressed="true"] { background: var(--brand); color: #fff; border-color: var(--brand); }
+.phones { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; margin: 0 24px 60px; }
+.phone h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+.phone > p { margin: 0 0 10px; max-width: 390px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.screen { width: 390px; padding: 8px; border-radius: 28px; background: var(--page); box-shadow: 0 0 0 1px #dcdcd9; }
+
+/* ---------- Band, as the other two sections at 390 px ---------- */
+.band { border-radius: 24px; padding: 8px; background: var(--texture); }
+.strip { padding: 22px 18px 18px; color: #fff; }
+.kicker { margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; }
+.kicker span { margin-right: 8px; }
+.strip h2 { margin: 0 0 16px; font-family: "Bricolage Grotesque", sans-serif; font-size: 31px; font-weight: 500; line-height: 1.02; letter-spacing: -0.03em; }
+.steps { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.step { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border: 1px solid rgb(255 255 255 / 16%); border-radius: 12px; background: rgb(255 255 255 / 7%); font-size: 14.5px; font-weight: 500; opacity: .62; transition: opacity .3s, background-color .3s, border-color .3s; }
+.step.on { opacity: 1; border-color: rgb(255 255 255 / 48%); background: rgb(255 255 255 / 16%); }
+.step.done { opacity: 1; }
+.num { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid rgb(255 255 255 / 75%); border-radius: 50%; font-size: 11px; font-weight: 600; }
+.step.on .num { background: #fff; color: var(--brand-head); }
+.stage { margin-top: 8px; padding: 16px 12px 16px; border-radius: 18px; background: #fff; background-image: radial-gradient(#e4e4e2 1px, transparent 1.2px); background-size: 22px 22px; }
+.shead { display: flex; align-items: baseline; gap: 8px; margin: 0 4px 12px; }
+.shead b { font-size: 16px; font-weight: 500; }
+.shead span { font-size: 12px; color: var(--muted); }
+.shead .lbl { margin-left: auto; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
+.foot { display: flex; gap: 8px; margin-top: 16px; }
+.btn { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 500; }
+.btn.solid { background: var(--brand); color: #fff; }
+.btn.ghost { border: 1px solid var(--brand); color: var(--brand); background: #fff; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--f); box-shadow: inset 0 0 0 1.5px var(--s); flex: none; }
+.fade { opacity: 0; transition: opacity .35s; }
+.fade.on { opacity: 1; }
+
+/* ---------- Option A: the sheet stays, compressed; the lane stays on the right ---------- */
+.sheetA { position: relative; border: 1px solid #dededb; border-radius: 14px; background: #fff; }
+.rowA { display: grid; grid-template-columns: 70px repeat(3, minmax(0, 1fr)) 94px; align-items: center; height: 54px; padding-left: 10px; border-top: 1px solid var(--line); }
+.rowA.th { height: 34px; border-top: 0; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; color: #6f6f73; }
+.rowA .ar { font-size: 12.5px; font-weight: 500; line-height: 1.2; }
+.cellA { display: grid; justify-items: center; gap: 3px; margin: 0 2px; padding: 4px 0; border: 1px solid transparent; border-radius: 9px; font-size: 11.5px; text-align: center; transition: background-color .3s, border-color .3s; }
+.cellA.hit { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn); font-weight: 500; }
+.laneA { position: absolute; top: -12px; bottom: -10px; right: -6px; width: 100px; border-radius: 14px; background: var(--texture-lane); color: #fff; box-shadow: 0 20px 40px -24px rgb(14 29 20 / 75%); }
+.laneA .lh { height: 46px; padding: 9px 10px 0; }
+.laneA .lh strong { display: block; font-family: "Bricolage Grotesque", sans-serif; font-size: 20px; font-weight: 500; line-height: 1; }
+.laneA .lh small { font-size: 10.5px; opacity: .9; }
+.laneA .lr { height: 54px; display: flex; align-items: center; gap: 5px; padding: 0 9px; border-top: 1px solid rgb(255 255 255 / 12%); font-size: 12.5px; font-weight: 500; }
+.laneA .lr .dot { box-shadow: 0 0 0 1.5px rgb(255 255 255 / 85%); }
+.laneA .ch { height: 24px; padding: 0 8px; display: inline-flex; align-items: center; border: 1px dashed rgb(255 255 255 / 55%); border-radius: 999px; font-size: 11px; font-weight: 400; }
+.laneA .warnI { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--warn-bg); color: var(--warn); }
+.laneA .okI { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: rgb(255 255 255 / 92%); color: var(--brand); }
+.laneA svg, .noteA svg, .cardB svg { width: 11px; height: 11px; }
+.noteA { display: flex; gap: 8px; align-items: flex-start; min-height: 46px; margin: 18px 2px 0; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.4; }
+.noteA.warn { background: var(--warn-bg); color: #7a3e06; }
+.noteA.ok { background: #eef3ee; color: var(--brand-head); }
+.noteA .ic { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+
+/* ---------- Option B: a dark plan tile on top, one card per area ---------- */
+.tileB { padding: 12px 14px 14px; border-radius: 14px; background: var(--texture-lane); color: #fff; }
+.tileB .k { font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+.tileB .y { display: flex; align-items: flex-end; }
+.tileB strong { font-family: "Bricolage Grotesque", sans-serif; font-size: 30px; font-weight: 500; line-height: 1; letter-spacing: -0.03em; }
+.tileB small { margin-left: auto; font-size: 12px; opacity: .9; }
+.bar { height: 3px; margin-top: 8px; border-radius: 2px; background: rgb(255 255 255 / 22%); }
+.bar i { display: block; height: 100%; border-radius: 2px; background: #fff; transition: width .4s var(--ease); }
+.cardB { margin-top: 8px; padding: 10px 12px; border: 1px solid #dededb; border-radius: 14px; background: #fff; transition: border-color .3s, background-color .3s; }
+.cardB.hit { border-color: var(--warn-line); }
+.cardB .top { display: flex; align-items: center; gap: 8px; }
+.cardB .top b { font-size: 14px; font-weight: 500; }
+.cardB .top span.kind { font-size: 12px; color: var(--muted); }
+.plan { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--texture-lane); color: #fff; font-size: 13px; font-weight: 500; }
+.plan .dot { box-shadow: 0 0 0 1.5px rgb(255 255 255 / 85%); }
+.plan.empty { background: none; border: 1px dashed #b9b9b6; color: var(--muted); font-weight: 400; }
+.hist { display: flex; gap: 4px; margin-top: 8px; }
+.hist span { flex: 1; display: flex; align-items: center; gap: 5px; padding: 3px 6px; border: 1px solid transparent; border-radius: 8px; background: #f6f6f4; font-size: 12px; white-space: nowrap; overflow: hidden; }
+.hist span em { font-style: normal; font-size: 10.5px; color: #8d8d91; }
+.hist span.hit { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn); font-weight: 500; }
+.flagB { display: flex; align-items: center; gap: 5px; margin-top: 7px; font-size: 12.5px; font-weight: 500; color: var(--warn); }
+.fitB { display: flex; align-items: center; gap: 5px; margin-top: 7px; font-size: 12.5px; font-weight: 500; color: var(--brand); }
+</style>
+</head>
+<body>
+<div class="tools">
+  <span>Phone options · 390 px · Landing 03 Season Planner</span>
+  <button data-state="history">01 History</button>
+  <button data-state="flag" aria-pressed="true">02 Flag</button>
+  <button data-state="final">03 Final plan</button>
+  <button id="play">Play</button>
+</div>
+
+<div class="phones">
+  <div class="phone">
+    <h3>A · Compressed sheet, lane on the right · not chosen</h3>
+    <p>Same picture as the desktop. Each cell shows the plant, without the family line. A note under the sheet explains the flag in words.</p>
+    <div class="screen"><div class="band" id="A"></div></div>
+  </div>
+  <div class="phone">
+    <h3>B · Plan tile on top, one card per area · approved 2026-12-15 (ADR-0089)</h3>
+    <p>Like the app's Next Season page on a phone. Each card lists three seasons and its 2027 plan. The flag sits inside the card.</p>
+    <div class="screen"><div class="band" id="B"></div></div>
+  </div>
+</div>
+
+<script>
+const P = {
+  tomato:   { name: "Tomato",   fam: "Nightshade", f: "#f0c6c7", s: "#ab4e59" },
+  lettuce:  { name: "Lettuce",  fam: "Leafy green", f: "#e1e1b3", s: "#777923" },
+  bean:     { name: "Bean",     fam: "Legume",     f: "#c0dde2", s: "#1a7888" },
+  carrot:   { name: "Carrot",   fam: "Root crop",  f: "#f1ceb0", s: "#9f632f" },
+  basil:    { name: "Basil",    fam: null,         f: "#c6e2ca", s: "#438054" },
+  marigold: { name: "Marigold", fam: null,         f: "#f6c39a", s: "#93571f" },
+};
+const AREAS = [
+  { name: "Raised bed 1", short: "Bed 1",  kind: "Raised bed",    hist: ["lettuce", "bean", "tomato"],        plan: "carrot" },
+  { name: "Raised bed 2", short: "Bed 2",  kind: "Raised bed",    hist: ["bean", "carrot", "lettuce"],        plan: "tomato" },
+  { name: "Pot 1",        short: "Pot 1",  kind: "Pot",           hist: ["basil", "basil", "basil"],          plan: "basil" },
+  { name: "Pot 2",        short: "Pot 2",  kind: "Pot",           hist: ["marigold", "marigold", "marigold"], plan: "marigold" },
+  { name: "In-ground bed", short: "Ground", kind: "In-ground bed", hist: ["tomato", "lettuce", "carrot"],      plan: "bean" },
+];
+const STEPS = ["What each bed grew", "Repeats get flagged", "Plan where it fits"];
+const I = {
+  warn: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M6 1.6l4.7 8.4H1.3z"/><path d="M6 5v2.2M6 8.6v.1" stroke-linecap="round"/></svg>',
+  ok: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.3l2.3 2.2 4.7-5"/></svg>',
+};
+const dot = (p) => `<i class="dot" style="--f:${P[p].f};--s:${P[p].s}"></i>`;
+/* The plan for each state: history shows nothing planned, flag shows only the tomato on bed 1. */
+function planFor(state, r) {
+  if (state === "history") return null;
+  if (state === "flag") return r === 0 ? "tomato" : null;
+  return AREAS[r].plan;
+}
+const FIT = new Set(["tomato", "carrot", "bean"]);
+const head = (state) => {
+  const n = state === "final" ? 5 : state === "flag" ? 1 : 0;
+  return { n, text: `${n} of 5 planned${state === "flag" ? " · 1 to check" : ""}` };
+};
+function strip(state) {
+  const on = { history: 0, flag: 1, final: 2 }[state];
+  return `<div class="strip"><p class="kicker"><span>03</span>Season Planner</p><h2>Plan next season around crop rotation</h2>
+    <ol class="steps">${STEPS.map((s, i) => `<li class="step ${i === on ? "on" : i < on ? "done" : ""}"><span class="num">0${i + 1}</span>${s}</li>`).join("")}</ol></div>`;
+}
+const foot = '<div class="foot"><span class="btn solid">Try it</span><span class="btn ghost">Replay</span></div>';
+const shead = '<div class="shead"><b>Backyard</b><span>5 areas</span><span class="lbl">Sample garden</span></div>';
+
+function renderA(state) {
+  const h = head(state);
+  const rows = AREAS.map((a, r) => `<div class="rowA"><span class="ar">${a.short}</span>${a.hist.map((p, y) =>
+    `<span class="cellA ${state === "flag" && r === 0 && y === 2 ? "hit" : ""}">${dot(p)}${P[p].name}</span>`).join("")}<span></span></div>`).join("");
+  const lane = AREAS.map((a, r) => {
+    const p = planFor(state, r);
+    if (!p) return `<div class="lr"><span class="ch">+ Choose</span></div>`;
+    const mark = state === "flag" ? `<span class="warnI">${I.warn}</span>` : FIT.has(p) ? `<span class="okI">${I.ok}</span>` : "";
+    return `<div class="lr">${dot(p)}${P[p].name}${mark}</div>`;
+  }).join("");
+  const note = state === "flag"
+    ? `<div class="noteA warn"><span class="ic">${I.warn}</span><span><b>Tomato in Bed 1: nightshade again.</b> Bed 1 grew tomatoes in 2026.</span></div>`
+    : state === "final"
+      ? `<div class="noteA ok"><span class="ic">${I.ok}</span><span><b>Tomato moved to Bed 2.</b> Bed 2 grew no nightshade in the last three seasons.</span></div>`
+      : `<div class="noteA" style="color:var(--muted)">Three seasons of records for each planting area.</div>`;
+  return strip(state) + `<div class="stage">${shead}<div class="sheetA"><div class="rowA th"><span>AREA</span><span style="text-align:center">2024</span><span style="text-align:center">2025</span><span style="text-align:center">2026</span><span></span></div>${rows}
+    <div class="laneA"><div class="lh"><strong>2027</strong><small>${h.n} of 5 planned</small></div>${lane}</div></div>${note}${foot}</div>`;
+}
+
+function renderB(state) {
+  const h = head(state);
+  const cards = AREAS.map((a, r) => {
+    const p = planFor(state, r);
+    const flagged = state === "flag" && r === 0;
+    const plan = p ? `<span class="plan">${dot(p)}${P[p].name}</span>` : `<span class="plan empty">+ Choose</span>`;
+    const hist = a.hist.map((x, y) => `<span class="${flagged && y === 2 ? "hit" : ""}">${dot(x)}<span style="background:none;border:0;padding:0;overflow:hidden;text-overflow:ellipsis">${P[x].name}</span><em>’${24 + y}</em></span>`).join("");
+    const extra = flagged
+      ? `<div class="flagB">${I.warn}Nightshade again · grew here in 2026</div>`
+      : state === "final" && FIT.has(p) ? `<div class="fitB">${I.ok}Fits · rested from ${P[p].fam.toLowerCase()}</div>` : "";
+    return `<div class="cardB ${flagged ? "hit" : ""}"><div class="top"><b>${a.name}</b>${plan}</div><div class="hist">${hist}</div>${extra}</div>`;
+  }).join("");
+  return strip(state) + `<div class="stage">${shead}<div class="tileB"><div class="k">Planting plan</div><div class="y"><strong>2027</strong><small>${h.text}</small></div><div class="bar"><i style="width:${h.n * 20}%"></i></div></div>${cards}${foot}</div>`;
+}
+
+const buttons = [...document.querySelectorAll("[data-state]")];
+function show(state) {
+  document.getElementById("A").innerHTML = renderA(state);
+  document.getElementById("B").innerHTML = renderB(state);
+  buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.state === state)));
+}
+buttons.forEach((b) => b.addEventListener("click", () => show(b.dataset.state)));
+let t = [];
+document.getElementById("play").addEventListener("click", () => {
+  t.forEach(clearTimeout);
+  show("history");
+  t = [setTimeout(() => show("flag"), 1800), setTimeout(() => show("final"), 4600)];
+});
+window.show = show;
+show("flag");
+</script>
+</body>
+</html>
