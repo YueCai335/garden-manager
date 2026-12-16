@@ -6,7 +6,10 @@ import { workspaceHomePath } from "@/lib/workspaceRoutes";
 import { landingFeatures } from "@/components/marketing/landingFeatures";
 import { GardenPlanShowcase } from "@/components/marketing/GardenPlanShowcase";
 import { AiNoteShowcase } from "@/components/marketing/AiNoteShowcase";
+import { SeasonPlannerShowcase } from "@/components/marketing/SeasonPlannerShowcase";
 import styles from "@/components/marketing/Landing.module.css";
+
+const showcases = { "garden-plan": GardenPlanShowcase, "ai-note": AiNoteShowcase, "season-planner": SeasonPlannerShowcase } as const;
 
 const title = "Garden Manager · Draw your garden, log it in one sentence";
 const description = "Lay out beds to scale, place every plant, and turn a quick note into care records you can review.";
@@ -50,23 +53,12 @@ export default function LandingPage() {
         </figure>
       </div>
     </section>
-    {/* One full-width section per feature, in the header's order. A feature with steps plays its showcase (S6b, ADR-0084, ADR-0088). */}
+    {/* One full-width showcase per feature, in the header's order (S6b, ADR-0084, ADR-0088, ADR-0089). */}
     <section id="features" className={`${styles.wrap} ${styles.features}`} aria-label="Features">
-      {landingFeatures.map((feature, index) => "steps" in feature ? (feature.showcase === "ai-note"
-        ? <AiNoteShowcase key={feature.id} feature={feature} index={index} className={styles.showcase} />
-        : <GardenPlanShowcase key={feature.id} feature={feature} index={index} className={styles.showcase} />) : <article key={feature.id} id={feature.id} className={styles.feature} aria-labelledby={`feature-${feature.id}`}>
-        <div>
-          <p className={styles.kicker}><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{feature.label}</p>
-          <h2 id={`feature-${feature.id}`}>{feature.title}</h2>
-        </div>
-        <div>
-          <p className={styles.featureText}>{feature.text}</p>
-          <ul className={styles.points}>{feature.points.map((point) => <li key={point}>{point}</li>)}</ul>
-          <div className={styles.featureLinks}>
-            {feature.links.map((link) => <Link key={link.href} className={styles.secondary} href={link.href} aria-describedby={`feature-${feature.id}`}>{link.label}</Link>)}
-          </div>
-        </div>
-      </article>)}
+      {landingFeatures.map((feature, index) => {
+        const Showcase = showcases[feature.showcase];
+        return <Showcase key={feature.id} feature={feature} index={index} />;
+      })}
     </section>
   </>;
 }
