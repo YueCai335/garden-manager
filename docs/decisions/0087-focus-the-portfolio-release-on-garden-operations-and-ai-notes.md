@@ -1,9 +1,9 @@
 # ADR-0087: Focus the Portfolio Release on Garden Operations and AI Garden Note
 
-- Status: Accepted. Product changes are pending.
+- Status: Accepted. Product changes are in progress: the Plant Doctor and Plant Guide entry points left the app and landing page on 2026-11-26, and the Plan with AI entry left Next Season on 2026-12-16 (see Implementation notes).
 - Date: 2026-11-25
 - Scope: Garden Manager portfolio release, public demo, and portfolio presentation.
-- Supersedes in part: [ADR-0013](0013-prioritize-garden-operations-and-ai-planning.md) on the release scope for AI, [ADR-0073](0073-separate-the-landing-page-and-use-a-textured-deep-green-look.md) on Plant AI placement, and [ADR-0085](0085-split-one-garden-note-into-reviewed-records-across-gardens.md) on the Plant Doctor link from a note question.
+- Supersedes in part: [ADR-0013](0013-prioritize-garden-operations-and-ai-planning.md) on the release scope for AI, [ADR-0073](0073-separate-the-landing-page-and-use-a-textured-deep-green-look.md) on Plant AI placement, [ADR-0085](0085-split-one-garden-note-into-reviewed-records-across-gardens.md) on the Plant Doctor link from a note question, and [ADR-0082](0082-show-next-season-as-a-rotation-sheet-with-a-dark-plan-lane.md) on the Plan with AI drawer.
 
 ## Context
 
@@ -44,3 +44,15 @@ Keeping either plant assistant in the release would preserve additional product 
 ## Reconsideration
 
 Revisit RAG after the release if gardeners repeatedly need to find or summarize relevant past care records in ways that structured filters cannot readily handle. Revisit a plant assistant if user demand justifies a defined workflow and the team can support its evaluation and maintenance. Revisit live allocation only under the quality and budget conditions in ADR-0057.
+
+## Implementation notes
+
+- **2026-11-26.** The app header, the landing page, and the footer dropped
+  Plant Doctor and Plant Guide. `/doctor` and `/guide` stay reachable by address
+  as archived experiments.
+- **2026-12-16.** Next Season dropped the Plan with AI button and its drawer,
+  which in the public demo only showed a notice about a garden the demo no
+  longer has. The `AllocationAssistant` component, the agent, the recorded run,
+  and the evaluation stay in the repository with their tests;
+  [docs/agent.md](../agent.md) and the README describe it as an archived
+  experiment. The Next Season page keeps the deterministic rotation check.

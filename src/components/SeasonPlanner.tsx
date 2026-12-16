@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { gardenPath, seasonGardenPath } from "@/lib/workspaceRoutes";
 import { ButtonLink } from "@/components/ui/Button";
@@ -11,9 +11,6 @@ import { InlineNotice } from "@/components/forms/FormFeedback";
 import { PlantChip } from "@/components/season/PlantChip";
 import { useWorkspaceDraft, useUnsavedDraft } from "@/components/workspace/WorkspaceProvider";
 import { usePageActionsSlot } from "@/components/workspace/AppShell";
-import { AllocationAssistant, type AllocationConfirmOutcome } from "@/components/AllocationAssistant";
-import { PortfolioFeatureSettingsError, useRuntimeConfig } from "@/components/PortfolioFeaturePreview";
-import { openModalDialog } from "@/lib/modalDialog";
 import {
   gardenPlanViewport,
   growingAreaKindLabels,
@@ -25,7 +22,7 @@ import {
   type PlannedPlanting,
   type PlantingCropFamily,
 } from "@/lib/gardenWorkspace";
-import { nextSeasonYear, type AllocationInput, type SeasonAllocationResult } from "@/lib/seasonAllocation";
+import { nextSeasonYear } from "@/lib/seasonAllocation";
 import {
   companionNotes,
   cropFamilySummaryLabel,
@@ -55,10 +52,7 @@ type SeasonPlannerProps = {
   gardens: Garden[];
   /** The `?garden=` value. Without it the page shows the first garden. */
   gardenId?: string;
-  workspaceId?: string;
-  isSynced: boolean;
   notice?: string;
-  onConfirmAllocation: (gardenId: string, draft: SeasonAllocationResult, input: AllocationInput) => AllocationConfirmOutcome;
   onSavePlan: (gardenId: string, growingAreaId: string, choice: PlanChoice) => void;
   onRemovePlan: (gardenId: string, seasonYear: number, plantingId: string) => void;
 };
@@ -67,9 +61,10 @@ type SeasonPlannerProps = {
  * Next Season (ADR-0082): one garden at a time, as a rotation sheet. One row per planting
  * area reads left to right: the area, what it grew in the last three seasons, the families
  * it rests from, and its plan for next year on a dark textured lane. A small map beside the
- * sheet shows where the plan lands; the Allocation Assistant opens from "Plan with AI".
+ * sheet shows where the plan lands. The Allocation Assistant has no entry here: ADR-0087
+ * freezes it as an archived experiment, so the rotation check is the page's planning help.
  */
-export function SeasonPlanner({ gardens, gardenId, workspaceId, isSynced, notice, onSavePlan, onRemovePlan, onConfirmAllocation }: SeasonPlannerProps) {
+export function SeasonPlanner({ gardens, gardenId, notice, onSavePlan, onRemovePlan }: SeasonPlannerProps) {
   const planningYear = nextSeasonYear();
   const garden = gardenId === undefined ? gardens[0] : gardens.find((item) => item.id === gardenId);
   const actionsSlot = usePageActionsSlot();
@@ -90,16 +85,13 @@ export function SeasonPlanner({ gardens, gardenId, workspaceId, isSynced, notice
           <ButtonLink href={gardenPath(garden.id)}>Open Garden Plan for {garden.name}</ButtonLink>
         </Blank>
       ) : (
-        // Keyed by garden: the drawer, highlight, and dialogs never carry over to another garden.
+        // Keyed by garden: the highlight and dialogs never carry over to another garden.
         <GardenSeason
           key={garden.id}
           garden={garden}
           planningYear={planningYear}
-          workspaceId={workspaceId}
-          isSynced={isSynced}
           onSavePlan={onSavePlan}
           onRemovePlan={onRemovePlan}
-          onConfirmAllocation={onConfirmAllocation}
         />
       )}
     </section>
@@ -141,12 +133,9 @@ function GardenSwitch({ gardens, currentId, planningYear }: { gardens: Garden[];
 function GardenSeason({
   garden,
   planningYear,
-  workspaceId,
-  isSynced,
   onSavePlan,
   onRemovePlan,
-  onConfirmAllocation,
-}: { garden: Garden; planningYear: number } & Pick<SeasonPlannerProps, "workspaceId" | "isSynced" | "onSavePlan" | "onRemovePlan" | "onConfirmAllocation">) {
+}: { garden: Garden; planningYear: number } & Pick<SeasonPlannerProps, "onSavePlan" | "onRemovePlan">) {
   const { requestConfirmation, confirmation, confirmDiscard } = useConfirmation();
   const currentGarden = useRef(garden);
   currentGarden.current = garden;
@@ -157,8 +146,6 @@ function GardenSeason({
   const [pointedAreaId, setPointedAreaId] = useState<string>();
   const [focusedAreaId, setFocusedAreaId] = useState<string>();
   const isHot = (areaId: string) => areaId === pointedAreaId || areaId === focusedAreaId;
-  const [aiOpen, setAiOpen] = useState(false);
-  const aiButton = useRef<HTMLButtonElement>(null);
   const colorOf = useMemo(() => seasonPlantColors(garden), [garden]);
 
   const areas = garden.growingAreas;
@@ -190,9 +177,6 @@ function GardenSeason({
               <h2>{garden.name}</h2>
               <p>{areas.length === 1 ? "1 planting area" : `${areas.length} planting areas`}</p>
             </div>
-            <button ref={aiButton} className={styles.aiButton} type="button" aria-haspopup="dialog" aria-expanded={aiOpen} onClick={() => setAiOpen(true)}>
-              <SparkIcon />Plan with AI
-            </button>
           </div>
           <div className={styles.columnLabel}>Planting area</div>
           <div className={styles.columnLabel}>Grown {planningYear - 3}–{planningYear - 1}</div>
@@ -247,19 +231,10 @@ function GardenSeason({
       </section>
 
       <SeasonMap garden={garden} planningYear={planningYear} colorOf={colorOf} isHot={isHot} onPoint={setPointedAreaId} onOpenArea={openFromMap} />
-
-      <PlanWithAiDrawer gardenName={garden.name} open={aiOpen} opener={aiButton} onClose={() => setAiOpen(false)}>
-        <AssistantBody garden={garden} colorOf={colorOf} workspaceId={workspaceId} isSynced={isSynced} onConfirm={onConfirmAllocation} />
-      </PlanWithAiDrawer>
     </div>
   );
 }
 
-function AssistantBody({ garden, colorOf, workspaceId, isSynced, onConfirm }: { garden: Garden; colorOf: ColorOf; workspaceId?: string; isSynced: boolean; onConfirm: SeasonPlannerProps["onConfirmAllocation"] }) {
-  const { config, failed, retry } = useRuntimeConfig();
-  if (failed) return <PortfolioFeatureSettingsError featureName="Allocation Assistant" onRetry={retry} />;
-  return <AllocationAssistant garden={garden} isPortfolioDemo={config?.portfolioDemo} isSynced={isSynced} onConfirm={onConfirm} workspaceId={workspaceId} labelledBy={drawerTitleId} plantColors={colorOf} />;
-}
 
 type SeasonRowProps = {
   areaKey: string;
@@ -547,59 +522,6 @@ function SeasonMap({ garden, planningYear, colorOf, isHot, onPoint, onOpenArea }
   );
 }
 
-const drawerTitleId = "season-plan-with-ai-title";
-
-/**
- * Plan with AI: a native modal dialog that slides in from the right. Closing only hides it;
- * the Allocation Assistant inside stays mounted, so chosen crops and a draft survive.
- */
-function PlanWithAiDrawer({ gardenName, open, opener, onClose, children }: { gardenName: string; open: boolean; opener: RefObject<HTMLButtonElement | null>; onClose: () => void; children: ReactNode }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  // A press that starts inside the drawer and ends on the backdrop (a text selection) is not a backdrop click.
-  const pressedBackdrop = useRef(false);
-  useEffect(() => {
-    const node = dialog.current;
-    if (!open || !node) return;
-    const trigger = opener.current;
-    const close = openModalDialog(node, () => trigger);
-    node.querySelector<HTMLElement>("[data-drawer-close]")?.focus();
-    return close;
-  }, [open, opener]);
-  return (
-    <dialog
-      ref={dialog}
-      className={styles.drawer}
-      aria-labelledby={drawerTitleId}
-      aria-modal="true"
-      onCancel={(event) => {
-        if (event.target !== event.currentTarget) return;
-        event.preventDefault();
-        onClose();
-      }}
-      // The drawer's content fills the dialog box, so a press on the dialog itself is on the backdrop.
-      onPointerDown={(event) => { pressedBackdrop.current = event.target === event.currentTarget; }}
-      onClick={(event) => {
-        const onBackdrop = pressedBackdrop.current && event.target === event.currentTarget;
-        pressedBackdrop.current = false;
-        if (onBackdrop) onClose();
-      }}
-    >
-      <div className={`${styles.band} ${styles.veins} ${styles.drawerHead} ${styles.onDark}`}>
-        <p className={styles.drawerKicker}>{gardenName}</p>
-        <div className={styles.drawerTop}>
-          <h2 id={drawerTitleId}>Plan with AI</h2>
-          <button className={styles.drawerClose} type="button" aria-label="Close" data-drawer-close onClick={onClose}><CrossIcon /></button>
-        </div>
-        <p>
-          Choose crops for next season. The assistant checks each placement against this garden&apos;s crop rotation
-          history and returns a draft. Nothing is added until you confirm.
-        </p>
-      </div>
-      <div className={styles.drawerBody}>{children}</div>
-    </dialog>
-  );
-}
-
 /** Where an area's number sits on the map: above its top edge, or below it when the top is at the edge. */
 function numberPosition(area: GrowingArea, fontSize: number) {
   const layout = area.layout;
@@ -662,7 +584,4 @@ function RestIcon() {
 }
 function WarnIcon() {
   return <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 1.8l5.6 9.9H1.4L7 1.8z" /><path d="M7 5.8v2.6M7 10v.1" /></svg>;
-}
-function SparkIcon() {
-  return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 4l1.7 4.8L17.5 10.5l-4.8 1.7L11 17l-1.7-4.8L4.5 10.5l4.8-1.7L11 4z" /><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8z" /></svg>;
 }

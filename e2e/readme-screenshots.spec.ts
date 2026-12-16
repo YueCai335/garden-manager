@@ -8,9 +8,9 @@ import { planSurface } from "./areaHelpers";
  *
  *   CAPTURE_README_SCREENSHOTS=1 npx playwright test e2e/readme-screenshots.spec.ts
  *
- * The Allocation Assistant capture answers the runtime-config request as the
- * public demo does, so the page shows the recorded run (ADR-0057). No AI
- * request is made.
+ * docs/screenshots/allocation-assistant.png is kept as a record of the archived
+ * Allocation Assistant. Its entry left the app with ADR-0087, so it is no longer
+ * captured here.
  */
 test.skip(!process.env.CAPTURE_README_SCREENSHOTS, "Set CAPTURE_README_SCREENSHOTS=1 to refresh the README images.");
 test.use({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 2 });
@@ -43,14 +43,4 @@ test("Next Season rotation sheet", async ({ page }) => {
   await expect(plans.getByRole("group")).toHaveCount(3);
   await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
   await plans.screenshot({ path: "docs/screenshots/season-rotation.png" });
-});
-
-test("Allocation Assistant recorded run", async ({ page }) => {
-  await page.route("**/runtime-config", (route) => route.fulfill({ json: { portfolioDemo: true, careNotePublicAvailable: false, careNoteBatchAvailable: false } }));
-  await page.goto("/season?garden=demo-garden");
-  await page.getByRole("button", { name: "Plan with AI" }).click();
-  const drawer = page.getByRole("dialog", { name: "Plan with AI" });
-  await drawer.getByRole("button", { name: "View example run" }).click();
-  await expect(drawer.getByRole("region", { name: "Example run" })).toBeVisible();
-  await drawer.screenshot({ path: "docs/screenshots/allocation-assistant.png" });
 });
