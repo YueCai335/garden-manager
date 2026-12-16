@@ -54,14 +54,6 @@ import {
   removeGrowingArea,
   removeSeasonPlanPlanting,
 } from "@/lib/gardenOperations";
-import {
-  appendAllocationToGarden,
-  isAllocationDraftStale,
-  nextSeasonYear,
-  type AllocationInput,
-  type SeasonAllocationResult,
-} from "@/lib/seasonAllocation";
-import type { AllocationConfirmOutcome } from "@/components/AllocationAssistant";
 
 import { EditorWorkbench } from "./editor/EditorWorkbench";
 import { GardenDetailsFields } from "./editor/GardenDetailsFields";
@@ -85,7 +77,7 @@ export function GardenWorkspace({ route }: { route: WorkspaceRoute }) {
   const router = useRouter();
   const search = useSearchParams();
   const {
-    workspace, setWorkspace, message, setMessage, isSynced, isLoaded, storageSource,
+    workspace, setWorkspace, message, setMessage, isLoaded, storageSource,
     serverWorkspaceId, serverLoadFailed, clearBrowserWorkspace,
     areaDrafts, plantDrafts, setPlantDrafts, setAreaDraft, discardDrafts, planHistory, syncState,
   } = useWorkspace();
@@ -629,34 +621,6 @@ export function GardenWorkspace({ route }: { route: WorkspaceRoute }) {
     setMessage(`${choice.plantType} added to the ${planningYear} plan.`);
   };
 
-  const confirmSeasonAllocation = (
-    gardenId: string,
-    draft: SeasonAllocationResult,
-    input: AllocationInput,
-  ): AllocationConfirmOutcome => {
-    // Re-read the season year and re-check the draft at the moment of the click.
-    const seasonYear = nextSeasonYear();
-    const current = latestWorkspaceRef.current?.gardens.find((candidate) => candidate.id === gardenId);
-    if (!current || isAllocationDraftStale(draft, current, input, seasonYear)) return { status: "stale" };
-    const { added, skipped } = appendAllocationToGarden(current, draft, createId);
-    // Apply to the newest state, so plan entries added meanwhile are kept and
-    // a repeated confirm skips what the first one added.
-    setWorkspace((latest) =>
-      latest
-        ? {
-            ...latest,
-            gardens: latest.gardens.map((candidate) =>
-              candidate.id === gardenId && !isAllocationDraftStale(draft, candidate, input, seasonYear)
-                ? appendAllocationToGarden(candidate, draft, createId).garden
-                : candidate,
-            ),
-          }
-        : latest,
-    );
-    setMessage(`Allocation Assistant: added ${added}, skipped ${skipped} in the ${seasonYear} plan.`);
-    return { status: "added", added, skipped, seasonYear };
-  };
-
   const removeSeasonPlanPlant = (
     gardenId: string,
     seasonYear: number,
@@ -740,11 +704,8 @@ export function GardenWorkspace({ route }: { route: WorkspaceRoute }) {
             notice={message}
             gardens={workspace?.gardens ?? []}
             gardenId={search.get("garden") ?? undefined}
-            isSynced={isSynced}
-            onConfirmAllocation={confirmSeasonAllocation}
             onRemovePlan={removeSeasonPlanPlant}
             onSavePlan={saveSeasonPlanPlant}
-            workspaceId={serverWorkspaceId}
           />
         ) : page.name === "aiGardenNote" ? (
           <WorkspaceGardenNote />

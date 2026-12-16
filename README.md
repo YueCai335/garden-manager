@@ -18,7 +18,7 @@ plan the next season, and ask source-grounded plant questions.
 
 <img width="1000" alt="Rotation sheet: one row per planting area with its recent crops, the families it rests from, a dark 2027 plan column, and a numbered map" src="docs/screenshots/season-rotation.png" />
 
-**Allocation Assistant** — opens from **Plan with AI** in a drawer; this is the recorded run shown in the public demo. The agent reads the planting history, checks a first plan (2 rotation warnings), revises it, and returns a draft with none. Nothing is added until the gardener confirms.
+**Allocation Assistant (archived experiment)** — a tool-calling agent that drafted next season's plan. It read the planting history, checked a first plan (2 rotation warnings), revised it, and returned a draft with none. [ADR-0087](docs/decisions/0087-focus-the-portfolio-release-on-garden-operations-and-ai-notes.md) removed its **Plan with AI** entry from the app; this screenshot records its recorded run, and the code and evaluation stay in the repository ([docs/agent.md](docs/agent.md)).
 
 <img width="1000" alt="Allocation Assistant with a recorded run: request, draft per area, explanation, and three agent steps" src="docs/screenshots/allocation-assistant.png" />
 
@@ -37,7 +37,7 @@ plan the next season, and ask source-grounded plant questions.
   off the Care tasks they complete. Plant Guide gives local RAG-backed answers
   with visible citations. The gardener reviews every AI result before it is
   saved.
-- **Tool-calling agent:** an Allocation Assistant that calls two read-only
+- **Tool-calling agent (archived experiment, ADR-0087):** an Allocation Assistant that calls two read-only
   tools, revises its plan from rotation feedback, and returns a draft the
   gardener confirms. It has a hand-written loop, a byte-bounded cost per run,
   and a paid evaluation against an enumerating baseline. The evaluation found
@@ -57,8 +57,8 @@ The frontend updates described here are local changes and have not been deployed
 Open the [live demo](https://garden-manager-demo.vercel.app), select **Open app**, then **Load demo garden**,
 then walk through steps 4-6 below. Garden, Care, and Next Season are available
 online; AI and photo workflows are shown as previews and run in the local app.
-In **Next Season**, the Allocation Assistant does not run live online; it
-offers a labelled recording of one real evaluation run behind the **Plan with AI** button.
+In **Next Season**, the rotation check flags a crop family that returns to a bed
+too soon. The archived Allocation Assistant has no entry in the app (ADR-0087).
 AI Garden Note stays directly available on the Gardens page; the hosted build keeps its assisted-entry restrictions.
 The API sleeps on the free tier, so the first request can take about a minute.
 
@@ -71,7 +71,7 @@ The API sleeps on the free tier, so the first request can take about a minute.
    place plants, drag an area to move it, and use **Undo** to reverse a change.
    **Add garden** starts the four-step guided setup on the same canvas.
 5. Return to **Gardens** and open **Next Season**. Each row shows what the area grew and which families it rests from;
-   choose a plant on the dark 2027 column, or select **Plan with AI** to review an AI draft or the recorded demo run.
+   choose a plant on the dark 2027 column. A plant whose crop family the bed grew in the last three seasons is flagged.
 6. Open **Care** to create a task or record a completed care event.
 7. After completing [Enable local AI features](#enable-local-ai-features), write
    a note about a day's work on the Gardens page's **AI Garden Notes** card and
@@ -225,10 +225,11 @@ pull requests and pushes to `main`.
 - The portfolio demo deploys Garden, Care, and Season Planner workflows on
   Vercel, Render, and Supabase. It uses generic data and keeps AI and photo
   features in the local app.
-- The Allocation Assistant is implemented and runs live in the local app with
-  an OpenAI key. The public demo keeps live runs closed and shows a recorded
-  example instead, because the evaluation found misleading explanations
-  ([ADR-0057](docs/decisions/0057-keep-live-allocation-runs-closed-after-evaluation.md)).
+- The Allocation Assistant is an archived experiment
+  ([ADR-0087](docs/decisions/0087-focus-the-portfolio-release-on-garden-operations-and-ai-notes.md)).
+  Its code, tests, recorded run, and evaluation remain, but the app has no
+  entry to it. The evaluation found misleading explanations, so live runs
+  stayed closed ([ADR-0057](docs/decisions/0057-keep-live-allocation-runs-closed-after-evaluation.md)).
 - Plant Guide uses a small curated source set with visible citations. It
   provides educational guidance and requests more detail when evidence is weak.
 - Map-backed yard initialization and yard-wide sun analysis remain deferred

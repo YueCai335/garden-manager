@@ -6,7 +6,7 @@ import { createDemoGardenWorkspace, type Garden } from "@/lib/gardenWorkspace";
 
 // Pinned so the sample garden's 2026 plantings fall inside the 2027 plan's history window.
 const NOW = new Date("2026-09-24T12:00:00");
-const actions = () => ({ isSynced: true, onSavePlan: vi.fn(), onRemovePlan: vi.fn(), onConfirmAllocation: vi.fn() });
+const actions = () => ({ onSavePlan: vi.fn(), onRemovePlan: vi.fn() });
 
 function sampleGarden(): Garden {
   return createDemoGardenWorkspace().gardens[0];
@@ -61,7 +61,7 @@ describe("Next Season rotation sheet (ADR-0082)", () => {
     expect(within(container).getByText("Any family")).toBeVisible();
     expect(within(container).getByRole("button", { name: "Choose a plant for Sample container group" })).toBeVisible();
 
-    // Nothing from the assistant is on the page until Plan with AI is pressed.
+    // The Allocation Assistant is not part of the release (ADR-0087).
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
   });
@@ -192,64 +192,11 @@ describe("Next Season rotation sheet (ADR-0082)", () => {
     expect(screen.queryByText(/to check$/)).not.toBeInTheDocument();
   });
 
-  it("opens Plan with AI in a drawer that keeps its choices and returns focus when closed", async () => {
-    const user = userEvent.setup();
-    render(<SeasonPlanner gardens={[sampleGarden()]} workspaceId="w" {...actions()} />);
-    const opener = screen.getByRole("button", { name: "Plan with AI" });
-
-    await user.click(opener);
-    const drawer = screen.getByRole("dialog", { name: "Plan with AI" });
-    expect(within(drawer).getByRole("button", { name: "Close" })).toHaveFocus();
-    expect(within(drawer).getByText(/Nothing is added until you confirm\./)).toBeVisible();
-    const tomato = await within(drawer).findByRole("checkbox", { name: "Tomato" });
-    await user.click(tomato);
-
-    // The drawer names the garden it plans.
-    expect(within(drawer).getByText("Demo Garden")).toBeVisible();
-
-    await user.click(within(drawer).getByRole("button", { name: "Close" }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    await waitFor(() => expect(opener).toHaveFocus());
-
-    await user.click(opener);
-    const reopened = screen.getByRole("dialog", { name: "Plan with AI" });
-    expect(within(reopened).getByRole("checkbox", { name: "Tomato" })).toBeChecked();
-    // A press that starts inside the drawer and is released on the backdrop (a drag) keeps it open.
-    fireEvent.pointerDown(within(reopened).getByLabelText("Preference (optional)"));
-    fireEvent.click(reopened);
-    expect(screen.getByRole("dialog", { name: "Plan with AI" })).toBeInTheDocument();
-    // A real backdrop press closes it.
-    fireEvent.pointerDown(reopened);
-    fireEvent.click(reopened);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    await waitFor(() => expect(opener).toHaveFocus());
-
-    await user.click(opener);
-    fireEvent(screen.getByRole("dialog", { name: "Plan with AI" }), new Event("cancel", { cancelable: true }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    await waitFor(() => expect(opener).toHaveFocus());
-  });
-
-  it("closes the drawer when the page moves to another garden", async () => {
-    const user = userEvent.setup();
-    const first = sampleGarden();
-    const second: Garden = { ...sampleGarden(), id: "back", name: "Back garden" };
-    const { rerender } = render(<SeasonPlanner gardens={[first, second]} gardenId="demo-garden" {...actions()} />);
-    await user.click(screen.getByRole("button", { name: "Plan with AI" }));
-    expect(screen.getByRole("dialog", { name: "Plan with AI" })).toBeInTheDocument();
-    rerender(<SeasonPlanner gardens={[first, second]} gardenId="back" {...actions()} />);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "2027 rotation sheet for Back garden" })).toBeVisible();
-  });
-
-  it("offers the recorded run for the demo garden in the public demo without any AI request", async () => {
-    const user = userEvent.setup();
+  it("has no Plan with AI entry and makes no AI request (ADR-0087)", () => {
     render(<SeasonPlanner gardens={[sampleGarden()]} {...actions()} />);
-    await user.click(screen.getByRole("button", { name: "Plan with AI" }));
-    const drawer = screen.getByRole("dialog", { name: "Plan with AI" });
-    await user.click(await within(drawer).findByRole("button", { name: "View example run" }));
-    expect(within(drawer).getByText(/Live AI runs are closed/)).toBeVisible();
-    expect(vi.mocked(fetch).mock.calls.every(([url]) => String(url).endsWith("/runtime-config"))).toBe(true);
+    expect(screen.getByRole("region", { name: "2027 rotation sheet for Demo Garden" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Plan with AI" })).not.toBeInTheDocument();
+    expect(vi.mocked(fetch).mock.calls.filter(([url]) => /allocation/i.test(String(url)))).toEqual([]);
   });
 });
 

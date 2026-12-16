@@ -11,15 +11,22 @@ and [ADR-0057](decisions/0057-keep-live-allocation-runs-closed-after-evaluation.
 
 ## Status
 
+The Allocation Assistant is an **archived experiment**.
+[ADR-0087](decisions/0087-focus-the-portfolio-release-on-garden-operations-and-ai-notes.md)
+froze it and removed its **Plan with AI** entry from Next Season on
+2026-12-16. The deterministic rotation check is the page's planning help. The
+agent, its panel component, the recorded run, and the evaluation stay in the
+repository with their tests.
+
 | Part | Status |
 | --- | --- |
-| Agent, tools, loop, and HTTP endpoint | Implemented and tested |
-| Plan with AI drawer on Next Season ([ADR-0082](decisions/0082-show-next-season-as-a-rotation-sheet-with-a-dark-plan-lane.md)) | Implemented and tested |
-| Live runs in the local app (with an OpenAI key) | Available |
+| Agent, tools, loop, and HTTP endpoint | Implemented and tested; archived |
+| `AllocationAssistant` panel component | Implemented and unit tested; not shown in the app |
+| Plan with AI drawer on Next Season ([ADR-0082](decisions/0082-show-next-season-as-a-rotation-sheet-with-a-dark-plan-lane.md)) | **Removed** from the release (ADR-0087) |
 | Live runs in the public demo | **Closed.** The run limit is `0` ([ADR-0057](decisions/0057-keep-live-allocation-runs-closed-after-evaluation.md)) |
-| Example run in the public demo | Shown: one recorded, labelled, successful run |
+| Example run | Recorded and kept; the screenshot in the README shows it |
 
-## What the gardener does
+## What the gardener did (before ADR-0087)
 
 1. Open **Next Season**, pick a garden, and select **Plan with AI**. The
    assistant opens in a drawer; each garden keeps its own choices and draft.
