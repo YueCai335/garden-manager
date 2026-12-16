@@ -220,6 +220,12 @@
 .saveButton { display: inline-flex; align-items: center; height: 42px; padding: 0 20px; border-radius: 999px; background: var(--brand); color: #ffffff; font-size: 14.5px; font-weight: 500; white-space: nowrap; transition: transform 0.15s; }
 .saveButton.pressed { transform: scale(0.95); }
 
+/* ---------- Narrow desktops: the step cards drop their descriptions so they fit the 172 px strip ---------- */
+@media (max-width: 1180px) {
+  .step { align-content: center; align-items: center; min-height: 0; }
+  .step p { display: none; }
+}
+
 /* ---------- Tablets and phones ---------- */
 @media (max-width: 860px) {
   .band { grid-template-rows: auto; height: auto; margin: 32px 0 8px; padding: 8px; border-radius: 22px; }
