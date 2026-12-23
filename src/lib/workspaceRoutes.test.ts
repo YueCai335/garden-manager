@@ -28,6 +28,7 @@ it("links a garden's care and season plan to the filtered L1 modules", () => {
   // Care and Next Season are L1 modules only; no garden-level route parses as them.
   expect(routeFromPath("/care")).toEqual({ module: "care" });
   expect(routeFromPath("/season")).toEqual({ module: "season" });
+  expect(routeFromPath("/seeds")).toEqual({ module: "seeds" });
   expect(routeFromPath("/gardens/front/care").gardenId).toBeUndefined();
 });
 it("redirects the old garden-level Care and Next Season routes to the filtered views with a temporary redirect", async () => {

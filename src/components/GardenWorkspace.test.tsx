@@ -154,7 +154,7 @@ describe("GardenWorkspace", () => {
     expect(screen.getByRole("heading", { name: "Gardens", level: 1 })).toBeInTheDocument();
     expect(within(screen.getByRole("banner")).queryByText("Record Garden Note")).not.toBeInTheDocument();
     const gardenTools = screen.getByRole("navigation", { name: "Workspace sections" });
-    expect(within(gardenTools).getAllByRole("link").map((link) => link.textContent)).toEqual(["Gardens", "Care", "Next Season"]);
+    expect(within(gardenTools).getAllByRole("link").map((link) => link.textContent)).toEqual(["Gardens", "Care", "Seeds", "Next Season"]);
   });
 
   it("shows local AI feature previews in the public portfolio demo", async () => {

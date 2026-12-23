@@ -44,3 +44,17 @@ test("Next Season rotation sheet", async ({ page }) => {
   await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
   await plans.screenshot({ path: "docs/screenshots/season-rotation.png" });
 });
+
+test("Seeds calendar", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-04-02T12:00:00"));
+  await page.addInitScript(() => {
+    const key = "sun-aware-garden-planner:garden-workspace:v1";
+    const workspace = JSON.parse(localStorage.getItem(key)!);
+    workspace.seedSettings ??= { cityId: "montreal", shiftWeeks: 0, crops: ["leek", "eggplant", "pepper", "lettuce", "tomato", "cucumber"] };
+    localStorage.setItem(key, JSON.stringify(workspace));
+  });
+  await page.goto("/seeds");
+  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sow lettuce and tomato now" })).toBeVisible();
+  await page.locator("main > div").last().screenshot({ path: "docs/screenshots/seeds-calendar.png" });
+});

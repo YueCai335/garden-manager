@@ -135,10 +135,10 @@ test("garden pages show one set of modules, a breadcrumb, and All gardens; the h
   await breadcrumb.getByRole("link", { name: "Demo Garden", exact: true }).click();
   await expect(page).toHaveURL(/\/gardens\/demo-garden\/plan$/);
 
-  // Keyboard: the brand, the three modules in order, then "+ Note", whose dialog returns focus on Escape.
+  // Keyboard: the brand, the modules in order, then "+ Note", whose dialog returns focus on Escape.
   await page.getByRole("banner").getByRole("link", { name: "Garden Manager" }).focus();
   const modules = page.getByRole("navigation", { name: "Workspace sections" });
-  for (const name of ["Gardens", "Care", "Next Season"]) {
+  for (const name of ["Gardens", "Care", "Seeds", "Next Season"]) {
     await page.keyboard.press("Tab");
     await expect(modules.getByRole("link", { name, exact: true })).toBeFocused();
   }
@@ -177,7 +177,7 @@ test("the full header row fits without overlap from just above the Menu breakpoi
         return { label: item.textContent?.trim() || item.tagName, left, right, top, bottom };
       });
     });
-    expect(boxes.map((box) => box.label)).toEqual(["Garden Manager", "Gardens", "Care", "Next Season", "+ Note", "All changes saved"]);
+    expect(boxes.map((box) => box.label)).toEqual(["Garden Manager", "Gardens", "Care", "Seeds", "Next Season", "+ Note", "All changes saved"]);
     for (let index = 1; index < boxes.length; index += 1) {
       expect(boxes[index].left, `${boxes[index - 1].label} overlaps ${boxes[index].label} at ${width}px`).toBeGreaterThanOrEqual(boxes[index - 1].right);
       expect(boxes[index].top, `${boxes[index].label} wraps to a second row at ${width}px`).toBeLessThan(boxes[0].bottom);

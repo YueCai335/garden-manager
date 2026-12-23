@@ -93,7 +93,7 @@ describe("workspace routes and persistent provider", () => {
     const user = userEvent.setup();
     render(<GardenWorkspace />);
     const modules = within(await screen.findByRole("navigation", { name: "Workspace sections" }));
-    expect(modules.getAllByRole("link").map((link) => link.textContent)).toEqual(["Gardens", "Care", "Next Season"]);
+    expect(modules.getAllByRole("link").map((link) => link.textContent)).toEqual(["Gardens", "Care", "Seeds", "Next Season"]);
     expect(modules.getByRole("link", { name: "Gardens" })).toHaveAttribute("aria-current", "page");
     // L1 pages have no breadcrumb or "All gardens".
     expect(screen.queryByRole("navigation", { name: "Breadcrumb" })).not.toBeInTheDocument();

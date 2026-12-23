@@ -1,0 +1,98 @@
+/* Seeds (ADR-0090). Sizes follow the approved mockup, design/seeds-page/seeds.html. */
+.page { width: min(var(--content-width), calc(100% - var(--workspace-gutters))); min-width: 0; margin: 24px auto 72px; }
+.page :is(p, h2, h3, ul) { margin: 0; }
+.page ul { padding: 0; list-style: none; }
+.page :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.page h2:focus { outline: none; }
+.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- The band: what to sow today, on the app bar's green and leaf texture ---------- */
+.band {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px;
+  min-height: 190px; padding: 36px 40px; border-radius: 20px; background: var(--color-app-bar); color: var(--color-app-bar-text);
+}
+.band::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("/textures/leaf-ridges-gray.webp") center / cover no-repeat; mix-blend-mode: overlay; opacity: 0.75;
+}
+.page .band h2 { margin: 6px 0 10px; color: inherit; font-family: var(--font-display); font-size: 40px; font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; }
+.ready { display: flex; flex-wrap: wrap; gap: 14px; }
+
+.picture { flex: none; overflow: hidden; width: 52px; height: 52px; border-radius: 14px; background: var(--color-soft); }
+/* Multiply drops the photos' white backgrounds onto one shared tile colour. */
+.picture img { display: block; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+.picture[data-size="band"] { width: 84px; height: 84px; }
+.picture[data-size="tile"] { width: 76px; height: 76px; }
+
+/* ---------- City and garden ---------- */
+.place { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0 14px; }
+.place label { color: var(--color-muted); font-size: 14px; }
+.place select { width: auto; max-width: 100%; min-height: 44px; padding: 0 14px; border: 1px solid var(--color-input-border); border-radius: var(--radius-pill); background-color: var(--color-surface); font-size: 15px; }
+.change { margin-left: auto; }
+
+/* ---------- The calendar ---------- */
+.sheet { overflow: hidden; border: 1px solid var(--color-line); border-radius: 20px; background: var(--color-surface); }
+.row { display: grid; grid-template-columns: 56px 170px minmax(0, 1fr) 128px; align-items: center; gap: 20px; padding: 0 24px; border-top: 1px solid var(--color-line); }
+.row.head { border-top: 0; }
+.head .track { grid-column: 3; height: 64px; }
+.text h3 { font-size: 18px; font-weight: 500; line-height: 1.35; }
+.state { color: var(--color-muted); font-size: 14px; }
+.row:is([data-status="now"], [data-status="sown"]) .state { color: var(--color-brand); font-weight: 600; }
+.row[data-status="past"] .picture { filter: grayscale(1); opacity: 0.55; }
+.row[data-status="past"] h3 { color: var(--color-muted); }
+.track { position: relative; height: 92px; }
+.track > span { position: absolute; }
+.month { top: 8px; color: var(--color-muted); font-size: 13px; }
+.past { inset: 0 auto 0 0; background: var(--color-soft); }
+/* An outline is still to come, solid green is open or sown, and gray is over. */
+.bar { top: 30px; height: 28px; border: 2px solid var(--color-seed-bar); border-radius: 9px; background: var(--color-surface); }
+.row:is([data-status="now"], [data-status="sown"]) .bar { background: var(--color-seed-bar); }
+.row[data-status="past"] .bar { border-color: var(--color-neutral-dash); background: var(--color-neutral-dash); }
+.dates { top: 63px; z-index: 1; margin-inline: -4px; padding: 0 5px; border-radius: 6px; background: var(--color-surface); color: var(--color-muted); font-size: 12px; white-space: nowrap; }
+.line { top: -1px; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--color-ink); }
+.head .line { top: 56px; }
+.today { top: 32px; padding: 3px 11px; border-radius: var(--radius-pill); background: var(--color-ink); color: #fff; font-size: 13px; font-weight: 500; transform: translateX(-50%); }
+.action { min-height: 44px; text-align: right; }
+.action button { padding-inline: 14px; white-space: nowrap; }
+
+.foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin: 18px 4px 0; color: var(--color-muted); font-size: 13px; line-height: 1.5; }
+.foot p { max-width: 82ch; }
+.foot a { color: var(--color-ink); font-size: 14px; }
+
+/* ---------- Choosing vegetables ---------- */
+.picker { display: grid; justify-items: start; gap: 20px; padding-top: 16px; }
+.page .pickerTitle { color: var(--color-heading); font-size: clamp(1.75rem, 2.8vw, 2.25rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; }
+.lede { color: var(--color-muted); font-size: 16px; }
+.cityField { width: min(320px, 100%); }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; }
+.tile {
+  position: relative; display: grid; justify-items: center; align-content: center; gap: 10px; height: 156px;
+  border-radius: 16px; background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-line); color: var(--color-ink); font-size: 16px; font-weight: 500; cursor: pointer;
+  transition: box-shadow 140ms;
+}
+.tile:hover { box-shadow: inset 0 0 0 1px var(--color-ink-subtle); }
+.tile:has(:checked) { box-shadow: inset 0 0 0 2.5px var(--color-brand); }
+.tile:has(:focus-visible) { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.tile input { position: absolute; top: 12px; left: 12px; width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--color-brand); }
+.page .tile input:focus-visible { outline: none; }
+.pickerActions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+@media (max-width: 860px) {
+  .band { padding: 24px; }
+  .page .band h2 { font-size: 30px; }
+  .picture[data-size="band"] { width: 64px; height: 64px; }
+  .row { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 0 14px; padding: 14px 16px 0; }
+  .row .track { grid-column: 1 / -1; grid-row: 2; height: 78px; margin-top: 12px; }
+  .bar { top: 14px; }
+  .dates { top: 47px; }
+  .line { top: 0; }
+  .row.head { padding-top: 0; }
+  .row.head .track { grid-row: 1; height: 64px; margin-top: 0; }
+}
+@media (max-width: 480px) {
+  .place { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .place select { width: 100%; }
+  .change { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
+  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } }

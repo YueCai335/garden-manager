@@ -1,6 +1,6 @@
 import { careEventTypes, type CareEventType } from "./careTypes";
 
-export type WorkspaceModule = "home" | "new" | "plan" | "care" | "season" | "notes" | "guide" | "doctor";
+export type WorkspaceModule = "home" | "new" | "plan" | "care" | "seeds" | "season" | "notes" | "guide" | "doctor";
 export type WorkspaceRoute = { module: WorkspaceModule; gardenId?: string };
 /** The app's home, the Gardens overview. `/` is the landing page, outside the app (ADR-0073). */
 export const workspaceHomePath = "/gardens";
@@ -47,5 +47,5 @@ export function routeFromPath(path: string): WorkspaceRoute {
     try { return { module: "plan", gardenId: decodeURIComponent(match[1]) }; }
     catch { return { module: "plan", gardenId: match[1] }; }
   }
-  return { module: ({ "/notes": "notes", "/care": "care", "/season": "season", "/guide": "guide", "/doctor": "doctor" } as Record<string, WorkspaceModule>)[path] ?? "home" };
+  return { module: ({ "/notes": "notes", "/care": "care", "/seeds": "seeds", "/season": "season", "/guide": "guide", "/doctor": "doctor" } as Record<string, WorkspaceModule>)[path] ?? "home" };
 }
