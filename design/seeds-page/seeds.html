@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seeds · approved mockup (ADR-0090)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500&family=Instrument+Sans:wght@400;500;600&display=swap');
+* { box-sizing: border-box; }
+body { margin: 0; font: 400 15px/1.5 'Instrument Sans', sans-serif; background: #f4f4f3; color: #18181a; padding-bottom: 90px; }
+.display { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 500; letter-spacing: -.02em; line-height: 1.1; }
+button, select { font: inherit; font-size: 14px; height: 38px; border-radius: 999px; border: 1px solid #1f4230; background: #fff; color: #1f4230; padding: 0 16px; cursor: pointer; white-space: nowrap; }
+button.primary { background: #1f4230; color: #fff; }
+:focus-visible { outline: 2px solid #6e9a7e; outline-offset: 2px; }
+header { background: #264a33; color: #fff; display: flex; align-items: center; gap: 8px; padding: 14px 64px; flex-wrap: wrap; }
+header b { font-weight: 500; font-size: 18px; margin-right: 18px; }
+header span { padding: 6px 14px; border-radius: 999px; font-weight: 500; }
+header .on { background: rgb(255 255 255 / 20%); }
+main { max-width: 1240px; margin: 0 auto; padding: 32px 64px; }
+.band { position: relative; isolation: isolate; overflow: hidden; border-radius: 20px; background: #264a33; color: #fff; padding: 36px 40px; min-height: 190px; display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+.band::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("../../public/textures/leaf-ridges-gray.webp") center / cover; mix-blend-mode: overlay; opacity: .75; }
+.band h1 { font-size: 40px; margin: 6px 0 10px; }
+.band p { margin: 0; }
+.ready { display: flex; gap: 14px; flex-wrap: wrap; }
+.place { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 24px 0 14px; }
+.place label { font-size: 14px; color: #5f5f63; }
+.sheet { background: #fff; border: 1px solid #e3e3e1; border-radius: 20px; overflow: hidden; }
+.row { display: grid; grid-template-columns: 56px 170px minmax(0, 1fr) 124px; gap: 20px; align-items: center; padding: 0 24px; border-top: 1px solid #ededeb; }
+.row.head { border-top: 0; }
+.track { position: relative; height: 92px; }
+.head .track { height: 64px; }
+.track > * { position: absolute; }
+.past { left: 0; top: 0; bottom: 0; background: #f1f1ef; }
+.line { top: -1px; bottom: 0; width: 3px; margin-left: -1.5px; background: #18181a; }
+.today { top: 32px; transform: translateX(-50%); background: #18181a; color: #fff; font-size: 13px; font-weight: 500; padding: 3px 11px; border-radius: 999px; }
+.month { top: 8px; font-size: 13px; color: #5f5f63; }
+.bar { top: 30px; height: 28px; border-radius: 9px; border: 2px solid #2f7a4b; background: #fff; }
+.bar.now, .bar.sown { background: #2f7a4b; }
+.bar.gone { background: #c9c9c5; border-color: #c9c9c5; }
+.dates { top: 63px; z-index: 1; margin-left: -4px; padding: 0 5px; border-radius: 6px; background: #fff; font-size: 12px; color: #5f5f63; white-space: nowrap; }
+.name { font-size: 18px; font-weight: 500; }
+.state { font-size: 14px; color: #5f5f63; }
+.state.now, .state.sown { color: #2b6b43; font-weight: 500; }
+.act { text-align: right; }
+.pic { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; }
+.pic.letter { background: #e6ece8; color: #1f4230; font-weight: 600; font-size: 20px; }
+.gone .pic { filter: grayscale(1); opacity: .55; }
+.gone .name { color: #5f5f63; }
+.src { font-size: 13px; color: #5f5f63; margin: 18px 4px 0; max-width: 82ch; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; margin: 24px 0; }
+.wall button { height: 156px; border-radius: 16px; border-color: #e3e3e1; color: #18181a; font-weight: 500; font-size: 16px; display: grid; justify-items: center; align-content: center; gap: 10px; }
+.wall button[aria-pressed="true"] { border: 2.5px solid #1f4230; }
+.proto { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(760px, calc(100% - 24px)); background: #18181a; color: #fff; border-radius: 999px; padding: 10px 22px; display: flex; gap: 14px; align-items: center; font-size: 13px; }
+.proto input { flex: 1; min-width: 0; }
+@media (max-width: 860px) { header { padding: 12px 20px; } main { padding: 20px 16px; } .band { padding: 24px; } .band h1 { font-size: 30px; }
+  .row { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 0 14px; padding: 14px 16px 0; } .row .track { grid-column: 1 / -1; grid-row: 2; } .row.head { padding-top: 0; } .row.head > span { display: none; } .row.head .track { grid-row: 1; } }
+</style>
+</head>
+<body>
+<header><b>Garden Manager</b><span>Gardens</span><span>Care</span><span class="on">Seeds</span><span>Next Season</span></header>
+<main id="page"></main>
+<div class="proto"><label for="day">Prototype date</label><input id="day" type="range" min="0" max="180" step="1"><output id="dayText" for="day"></output></div>
+<script>
+// The two dates per city come from ECCC daily minimum temperatures, 1997-2026 (docs/seeds-page-plan.md, section 4).
+const YEAR = 2027, DAY = 864e5, WEEK = 7 * DAY;
+const d = (month, day) => Date.UTC(YEAR, month - 1, day);
+const cities = {
+  "Montréal": { frost: d(5, 9), nights: d(5, 23) }, "Québec City": { frost: d(5, 25), nights: d(6, 12) },
+  "Ottawa": { frost: d(5, 17), nights: d(5, 29) }, "Waterloo": { frost: d(5, 21), nights: d(6, 6) },
+  "Toronto": { frost: d(5, 3), nights: d(5, 24) }, "Winnipeg": { frost: d(6, 3), nights: d(6, 10) },
+  "Vancouver": { frost: d(4, 15), nights: d(5, 24) },
+};
+// Weeks to grow: Rutgers FS787, table 3. "cool" plants out at the frost date, "warm" at the nights date.
+const crops = [["Onion", "cool", 10, 12, "1f9c5"], ["Leek", "cool", 10, 12], ["Broccoli", "cool", 6, 7, "1f966"], ["Cabbage", "cool", 6, 7], ["Lettuce", "cool", 5, 6, "1f96c"],
+  ["Eggplant", "warm", 8, 10, "1f346"], ["Pepper", "warm", 8, 10, "1fad1"], ["Tomato", "warm", 6, 8, "1f345"], ["Cucumber", "warm", 2, 3, "1f952"], ["Zucchini", "warm", 2, 3]]
+  .map(([name, group, least, most, image]) => ({ name, group, least, most, image }));
+const query = new URLSearchParams(location.search);
+const state = { view: query.get("view") || "calendar", city: query.get("city") || "Montréal", shift: 0, today: d(1, 1) + Number(query.get("day") || 78) * DAY,
+  mine: new Set(["Broccoli", "Eggplant", "Pepper", "Tomato", "Cucumber"]), sown: {}, reminded: new Set() };
+const short = (time) => new Date(time).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const span = (ms) => { const days = Math.round(ms / DAY); return days === 1 ? "1 day" : days < 14 ? `${days} days` : `${Math.round(days / 7)} weeks`; };
+const list = (names) => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+const picture = (crop, size = 52) => crop.image
+  ? `<span class="pic" style="width:${size}px;height:${size}px"><img alt="" width="${size}" height="${size}" src="https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/${crop.image}.webp"></span>`
+  : `<span class="pic letter" style="width:${size}px;height:${size}px">${crop.name[0]}</span>`;
+function sowingWindow(crop) {
+  const out = (crop.group === "cool" ? cities[state.city].frost : cities[state.city].nights) + state.shift * WEEK;
+  return { from: out - crop.most * WEEK, to: out - crop.least * WEEK };
+}
+function status(row) {
+  if (state.sown[row.name]) return "sown";
+  return state.today < row.from ? "soon" : state.today > row.to ? "gone" : "now";
+}
+function calendar() {
+  const rows = crops.filter((crop) => state.mine.has(crop.name)).map((crop) => ({ ...crop, ...sowingWindow(crop) })).sort((a, b) => a.from - b.from || a.to - b.to);
+  const ready = rows.filter((row) => status(row) === "now"), next = rows.find((row) => status(row) === "soon");
+  const start = rows.length ? new Date(Math.min(...rows.map((row) => row.from))) : new Date(d(3, 1)), finish = rows.length ? new Date(Math.max(...rows.map((row) => row.to))) : new Date(d(5, 1));
+  const from = d(start.getUTCMonth() + 1, 1), to = Date.UTC(YEAR, finish.getUTCMonth() + 1, 1);
+  const x = (time) => (time - from) / (to - from) * 100, inside = state.today >= from && state.today <= to, seen = Math.min(100, Math.max(0, x(state.today)));
+  const months = []; for (let month = start.getUTCMonth(); Date.UTC(YEAR, month, 1) < to; month += 1) months.push(Date.UTC(YEAR, month, 1));
+  const line = inside ? `<div class="line" style="left:${seen}%"></div>` : "";
+  const title = !rows.length ? "Pick what you grow" : ready.length > 2 ? `Sow these ${ready.length} now` : ready.length ? `Sow ${list(ready.map((row) => row.name.toLowerCase()))} now` : "Nothing to sow today";
+  const sub = next ? `Next: ${next.name.toLowerCase()}, in ${span(next.from - state.today)}` : rows.length && !ready.length ? "That was the last one this spring." : "";
+  return `<section class="band"><div><p>Seeds · spring ${YEAR}</p><h1 class="display">${title}</h1><p>${sub}</p></div><div class="ready">${ready.map((row) => picture(row, 84)).join("")}</div></section>
+  <div class="place"><label for="city">City</label><select id="city">${Object.keys(cities).map((city) => `<option${city === state.city ? " selected" : ""}>${city}</option>`).join("")}</select>
+  <label for="shift">My garden is</label><select id="shift">${[[-2, "2 weeks earlier"], [-1, "1 week earlier"], [0, "like the city"], [1, "1 week later"], [2, "2 weeks later"]].map(([value, label]) => `<option value="${value}"${value === state.shift ? " selected" : ""}>${label}</option>`).join("")}</select>
+  <span style="flex:1"></span><button data-view="pick">Change vegetables</button></div>
+  <section class="sheet"><div class="row head"><span></span><span></span><div class="track">${months.map((time) => `<span class="month" style="left:${x(time)}%">${new Date(time).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" })}</span>`).join("")}${inside ? `<span class="today" style="left:clamp(30px,${seen}%,calc(100% - 30px))">Today</span><div class="line" style="left:${seen}%;top:56px"></div>` : ""}</div><span></span></div>
+  ${rows.map((row) => { const now = status(row);
+    const words = { now: state.today === row.to ? "Sow now, last day" : `Sow now, ${span(row.to - state.today)} left`, soon: `Starts in ${span(row.from - state.today)}`, gone: `Ended ${span(state.today - row.to)} ago`, sown: `Sown ${short(state.sown[row.name])}` }[now];
+    const action = now === "soon" ? `<button data-remind="${row.name}" aria-pressed="${state.reminded.has(row.name)}">${state.reminded.has(row.name) ? "✓ In Care" : "Remind me"}</button>` : now === "sown" ? `<button data-undo="${row.name}">Undo</button>` : `<button class="${now === "now" ? "primary" : ""}" data-sow="${row.name}">I sowed it</button>`;
+    return `<div class="row ${now}">${picture(row)}<div><div class="name">${row.name}</div><div class="state ${now}">${words}</div></div><div class="track"><div class="past" style="width:${seen}%"></div><div class="bar ${now}" style="left:${x(row.from)}%;width:${x(row.to) - x(row.from)}%"></div><span class="dates" style="left:${x(row.from)}%">${short(row.from)} – ${short(row.to)}</span>${line}</div><div class="act">${action}</div></div>`; }).join("")}</section>
+  <p class="src">A guide from 30 years of weather, not a forecast. Temperatures: Data Source: Environment and Climate Change Canada. Weeks indoors: Rutgers NJAES FS787.</p>`;
+}
+function picker() {
+  return `<h1 class="display" style="font-size:40px;color:#173322;margin:16px 0 0">What do you grow?</h1><div class="wall">${crops.map((crop) => `<button data-pick="${crop.name}" aria-pressed="${state.mine.has(crop.name)}">${picture(crop, 76)}<span>${state.mine.has(crop.name) ? "✓ " : ""}${crop.name}</span></button>`).join("")}</div><button class="primary" data-view="calendar">Show my ${state.mine.size} vegetables</button>`;
+}
+const page = document.getElementById("page"), day = document.getElementById("day");
+function draw() {
+  day.value = Math.round((state.today - d(1, 1)) / DAY); document.getElementById("dayText").textContent = short(state.today);
+  page.innerHTML = state.view === "pick" ? picker() : calendar();
+}
+day.addEventListener("input", () => { state.today = d(1, 1) + Number(day.value) * DAY; draw(); });
+page.addEventListener("change", (event) => { if (event.target.id === "city") state.city = event.target.value; if (event.target.id === "shift") state.shift = Number(event.target.value); draw(); });
+page.addEventListener("click", (event) => { const data = event.target.closest("button")?.dataset; if (!data) return;
+  if (data.view) state.view = data.view; if (data.sow) state.sown[data.sow] = state.today; if (data.undo) delete state.sown[data.undo];
+  if (data.remind) state.reminded.has(data.remind) ? state.reminded.delete(data.remind) : state.reminded.add(data.remind);
+  if (data.pick) state.mine.has(data.pick) ? state.mine.delete(data.pick) : state.mine.add(data.pick); draw(); });
+draw();
+</script>
+</body>
+</html>

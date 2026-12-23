@@ -2,6 +2,7 @@
 
 - Status: Accepted. Product changes are in progress: the Plant Doctor and Plant Guide entry points left the app and landing page on 2026-11-26, and the Plan with AI entry left Next Season on 2026-12-16 (see Implementation notes).
 - Date: 2026-11-25
+- Amended by: [ADR-0090](0090-add-a-seeds-module-with-a-local-sowing-calendar.md) (2026-12-23), which adds Seeds as a fourth product area with no AI in its first version.
 - Scope: Garden Manager portfolio release, public demo, and portfolio presentation.
 - Supersedes in part: [ADR-0013](0013-prioritize-garden-operations-and-ai-planning.md) on the release scope for AI, [ADR-0073](0073-separate-the-landing-page-and-use-a-textured-deep-green-look.md) on Plant AI placement, [ADR-0085](0085-split-one-garden-note-into-reviewed-records-across-gardens.md) on the Plant Doctor link from a note question, and [ADR-0082](0082-show-next-season-as-a-rotation-sheet-with-a-dark-plan-lane.md) on the Plan with AI drawer.
 

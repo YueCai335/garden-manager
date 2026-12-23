@@ -37,12 +37,14 @@ The project story is:
 
 ## Product Direction
 
-The portfolio release centers on three product areas: **Gardens**, **Care**,
-and **Next Season**. **AI Garden Note** is the featured AI workflow and stays
+The portfolio release centers on four product areas: **Gardens**, **Care**,
+**Seeds**, and **Next Season**. **AI Garden Note** is the featured AI workflow and stays
 available from Gardens home and the global `+ Note` entry. The release scope
 and the disposition of the earlier plant assistants and allocation experiment
 are recorded in
 [ADR-0087](decisions/0087-focus-the-portfolio-release-on-garden-operations-and-ai-notes.md).
+[ADR-0090](decisions/0090-add-a-seeds-module-with-a-local-sowing-calendar.md)
+adds Seeds, a local calendar for starting vegetables indoors.
 
 ### 1. Garden Operations Memory
 
@@ -53,8 +55,12 @@ Core capabilities:
 - Create, switch, rename, and manage separate gardens, such as a home garden
   and a community plot. Each garden contains named planting areas, such as an
   in-ground zone, raised bed, container group, or greenhouse shelf.
-- Record watering, fertilizing, planting (including sowing), pruning, and
-  pest treatment, with details appropriate to each care type.
+- Record watering, fertilizing, planting (including sowing outdoors), pruning,
+  pest treatment, and indoor sowing, with details appropriate to each care
+  type.
+- Show when to start each chosen vegetable indoors for the gardener's city,
+  from past weather and published growing times, with reminders and records in
+  Care.
 - Track current plants and year-by-year crop history by growing area, with
   separate next-season plans for upcoming choices.
 - Maintain planned care tasks and completed care history.
@@ -320,7 +326,7 @@ Until then, resume bullets should describe only completed functionality.
 
 Finish the portfolio release defined in
 [ADR-0087](decisions/0087-focus-the-portfolio-release-on-garden-operations-and-ai-notes.md).
-Align the landing page, navigation, and demo presentation with the three core
-product areas. Verify the Gardens, AI Garden Note and Care, and Next Season
-workflows. Document the deployed demo and label the existing RAG and
+Align the landing page, navigation, and demo presentation with the core
+product areas. Build Seeds ([ADR-0090](decisions/0090-add-a-seeds-module-with-a-local-sowing-calendar.md)).
+Verify the Gardens, AI Garden Note and Care, Seeds, and Next Season workflows. Document the deployed demo and label the existing RAG and
 tool-calling experiments in the portfolio materials.
