@@ -7,22 +7,25 @@ import { addDays, type CareEvent, type CareEventType, type CareTask, type Garden
  * describe the same task the same way.
  */
 
-/** The five care types (ADR-0085) as a task verb, a done verb, and a lowercase noun. */
+/** The six care types (ADR-0085, ADR-0090) as a task verb, a done verb, and a lowercase noun. */
 export const careTypeVerb: Record<CareEventType, string> = {
-  watering: "Water", fertilizing: "Fertilize", planting: "Plant", pruning: "Prune", "pest-treatment": "Treat pests",
+  watering: "Water", fertilizing: "Fertilize", planting: "Plant", pruning: "Prune", "pest-treatment": "Treat pests", sowing: "Sow",
 };
 export const careTypeDoneVerb: Record<CareEventType, string> = {
-  watering: "Watered", fertilizing: "Fertilized", planting: "Planted", pruning: "Pruned", "pest-treatment": "Treated pests",
+  watering: "Watered", fertilizing: "Fertilized", planting: "Planted", pruning: "Pruned", "pest-treatment": "Treated pests", sowing: "Sowed",
 };
 export const careTypeNoun: Record<CareEventType, string> = {
-  watering: "watering", fertilizing: "fertilizing", planting: "planting", pruning: "pruning", "pest-treatment": "pest treatment",
+  watering: "watering", fertilizing: "fertilizing", planting: "planting", pruning: "pruning", "pest-treatment": "pest treatment", sowing: "sowing",
 };
 /** The type's name in forms, filters, and messages: "Pest treatment task added." */
 export const careTypeName: Record<CareEventType, string> = {
-  watering: "Watering", fertilizing: "Fertilizing", planting: "Planting", pruning: "Pruning", "pest-treatment": "Pest treatment",
+  watering: "Watering", fertilizing: "Fertilizing", planting: "Planting", pruning: "Pruning", "pest-treatment": "Pest treatment", sowing: "Sowing",
 };
 
 type Titled = Pick<CareTask, "type" | "targetScope"> & { plantName?: string };
+
+/** "Sow Tomato indoors". Seedlings grow at home, so a sowing title names no garden (ADR-0090). */
+const sowingTitle = (record: Titled, verbs: Record<CareEventType, string>) => `${verbs.sowing} ${record.plantName ?? "seeds"} indoors`;
 
 /** "Plant Basil in", "Treat pests in", or the verb alone, ready for a place. */
 function titleLead(record: Titled, verbs: Record<CareEventType, string>) {
@@ -33,11 +36,13 @@ function titleLead(record: Titled, verbs: Record<CareEventType, string>) {
 
 /** Verb and place: "Water Front garden", "Plant Basil in Front Yard", "Treat pests in all gardens". */
 export function careTitle(record: Titled, garden: Garden) {
+  if (record.type === "sowing") return sowingTitle(record, careTypeVerb);
   return `${titleLead(record, careTypeVerb)} ${record.targetScope === "all-gardens" ? "all gardens" : garden.name}`;
 }
 
 /** History's past tense: "Watered Front garden", "Planted Basil in Front Yard". */
 export function careDoneTitle(record: Titled, garden: Garden) {
+  if (record.type === "sowing") return sowingTitle(record, careTypeDoneVerb);
   return `${titleLead(record, careTypeDoneVerb)} ${record.targetScope === "all-gardens" ? "all gardens" : garden.name}`;
 }
 
@@ -46,6 +51,7 @@ export function careDoneTitle(record: Titled, garden: Garden) {
  * "Plant Basil", "Treat pests on Kale", "Water whole garden".
  */
 export function careLocalTitle(record: Titled, place: { area?: string; plant?: string }) {
+  if (record.type === "sowing") return sowingTitle(record, careTypeVerb);
   const where = place.plant ?? place.area ?? "whole garden";
   if (record.type === "planting") return record.plantName ? `Plant ${record.plantName}` : `Plant in ${where}`;
   if (record.type === "pest-treatment") return place.plant ? `Treat pests on ${place.plant}` : `Treat pests in ${where}`;

@@ -17,12 +17,13 @@
   --color-error-surface: #fff1f0;
   --color-warning: #8a4b08;
   --color-warning-surface: #fff7e8;
-  /* Care types: one deep colour per type (ADR-0073 palette; planting, pruning, pest treatment ADR-0085). */
+  /* Care types: one deep colour per type (ADR-0073 palette; planting, pruning, pest treatment ADR-0085; sowing ADR-0090). */
   --color-care-watering: #195b70;
   --color-care-fertilizing: #805b17;
   --color-care-planting: #4a6a12;
   --color-care-pruning: #44506a;
   --color-care-pest-treatment: #8f3a1c;
+  --color-care-sowing: #6b3d5f;
   --radius-control: 8px;
   --radius-card: 14px;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
@@ -64,7 +65,10 @@
   --color-care-planting-on-dark: #d2e6a0;
   --color-care-pruning-on-dark: #cdd4e6;
   --color-care-pest-treatment-on-dark: #f4bda6;
+  --color-care-sowing-on-dark: #e8c6de;
   --color-done-ink: #6b6b6f;
+  /* The Seeds calendar's sowing bars (ADR-0090): the green of the approved mockup. */
+  --color-seed-bar: #2f7a4b;
   /* The New garden card's dashed outline: a neutral between --color-line and --color-ink-subtle. */
   --color-neutral-dash: #bdbdba;
   --font-display: var(--font-bricolage), var(--font-body);

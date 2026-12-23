@@ -66,7 +66,7 @@ function rowTitle(workspace: GardenWorkspace, row: CareDraftRow) {
       : row.targetScope === "plant-group" && plant ? plantDisplayName({ plantType: plant.plantType, variety: plant.variety, fallback: plant.commonName }) : undefined;
   const parsed = row.type ? careDetailsFromForm(row.type, row) : undefined;
   const details = row.type && parsed && "details" in parsed ? careDetailsText({ type: row.type, ...parsed.details }) : "";
-  return { target, extra: [row.type === "planting" ? row.plantName.trim() : "", details].filter(Boolean).join(" · ") };
+  return { target, extra: [row.type === "planting" || row.type === "sowing" ? row.plantName.trim() : "", details].filter(Boolean).join(" · ") };
 }
 
 /** "Basil isn't on the Front Yard plan yet": a planting whose plant has no plant group in that garden. */
@@ -472,7 +472,7 @@ function DraftRow({ row, index, workspace, tasks, errors, expanded, onToggle, on
           {row.targetScope === "all-gardens" ? <option value="all-gardens">All gardens</option> : garden && <><option value="garden">{garden.name} · Whole garden</option>{garden.growingAreas.map((area) => <option key={`area:${area.id}`} value={`planting-area:${area.id}`}>{garden.name} / {area.name}</option>)}{garden.plantings.map((plant) => <option key={`plant:${plant.id}`} value={`plant-group:${plant.id}`}>{garden.name} / {garden.growingAreas.find((area) => area.id === plant.growingAreaId)?.name ?? "Plants"} / {plant.commonName}</option>)}</>}
         </select>
       </FormField>
-      {row.type && careDetailFields[row.type].map((field) => <FormField key={field} id={id(DETAIL_ID[field])} label={DETAIL_LABEL[field]} hint={errors[id(DETAIL_ID[field])]}>
+      {row.type && careDetailFields[row.type].map((field) => <FormField key={field} id={id(DETAIL_ID[field])} label={row.type === "sowing" && field === "plantCount" ? "How many seeds (optional)" : DETAIL_LABEL[field]} hint={errors[id(DETAIL_ID[field])]}>
         <input id={id(DETAIL_ID[field])} inputMode={field === "fertilizerAmount" ? "decimal" : field === "plantCount" ? "numeric" : undefined} value={row[field]} onChange={(event) => patch({ [field]: event.target.value })} />
       </FormField>)}
       <FormField id={id("note")} className={`field ${styles.wide}`} label="Record note" hint={errors[id("note")]}><textarea id={id("note")} rows={2} value={row.note} onChange={(event) => patch({ note: event.target.value })} /></FormField>

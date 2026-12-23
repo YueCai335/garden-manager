@@ -1,4 +1,4 @@
-"""Five care types and their optional details (ADR-0085)."""
+"""The care types and their optional details (ADR-0085, sowing ADR-0090), and the Seeds settings."""
 
 from pathlib import Path
 
@@ -8,6 +8,7 @@ from alembic.config import Config
 from pydantic import ValidationError
 from sqlalchemy import create_engine, inspect
 
+from app.care_note_batch import BatchTaskSuggestion, batch_output_schema
 from app.schemas import ALL_CARE_DETAIL_FIELDS, CARE_DETAIL_FIELDS, CareEventInput, CareTaskInput, care_note_output_schema
 from app.service import CARE_DETAIL_RESPONSE_FIELDS
 from tests.test_api import workspace_payload
@@ -35,7 +36,8 @@ def test_records_and_tasks_of_every_new_type_round_trip_with_their_details(clien
         garden_task(id="feed", type="fertilizing", fertilizerProduct="Fish emulsion", fertilizerAmount=50, fertilizerUnit="ml"),
     ]
     payload["careEvents"] = [{"id": "all-pruned", "type": "pruning", "date": "2026-11-19", "note": "", "targetScope": "all-gardens", "pruneDetail": "Dead wood"}]
-    payload["careTasks"] = [{"id": "all-pests", "type": "pest-treatment", "dueDate": "2026-11-21", "note": "", "targetScope": "all-gardens", "pestProblem": "Slugs"}]
+    payload["careEvents"].append({"id": "sown", "type": "sowing", "date": "2027-04-01", "note": "", "targetScope": "all-gardens", "plantName": "Tomato", "plantCount": 12})
+    payload["careTasks"] = [{"id": "sow-leek", "type": "sowing", "dueDate": "2027-02-14", "note": "", "targetScope": "all-gardens", "plantName": "Leek"}, {"id": "all-pests", "type": "pest-treatment", "dueDate": "2026-11-21", "note": "", "targetScope": "all-gardens", "pestProblem": "Slugs"}]
 
     imported = client.put("/workspaces/local-workspace-1/import", json=payload)
 
@@ -52,6 +54,7 @@ def test_records_and_tasks_of_every_new_type_round_trip_with_their_details(clien
         ("planting", {"pruneDetail": "Side shoots"}),
         ("pest-treatment", {"plantCount": 3}),
         ("fertilizing", {"pestProblem": "Aphids"}),
+        ("sowing", {"pruneDetail": "Side shoots"}),
     ],
 )
 def test_a_detail_from_another_care_type_is_rejected(client, care_type, details):
@@ -84,13 +87,63 @@ def test_unknown_care_type_is_rejected():
 
 def test_detail_field_lists_agree_between_schema_and_response():
     assert set(ALL_CARE_DETAIL_FIELDS) == set(CARE_DETAIL_RESPONSE_FIELDS)
-    assert set(CARE_DETAIL_FIELDS) == {"watering", "fertilizing", "planting", "pruning", "pest-treatment"}
+    assert set(CARE_DETAIL_FIELDS) == {"watering", "fertilizing", "planting", "pruning", "pest-treatment", "sowing"}
 
 
 def test_the_ai_note_contract_still_reads_two_care_types():
     # The extraction contract changes in plan step N3, with a new evaluation; N1 must not change it.
     type_schema = care_note_output_schema()["properties"]["type"]
     assert type_schema["anyOf"][0]["enum"] == ["watering", "fertilizing"]
+
+
+def test_the_batch_note_contract_does_not_read_sowing():
+    # Sowing joined the app after the batch evaluation (ADR-0090); the model must not be offered it.
+    type_schema = batch_output_schema()["properties"]["events"]["items"]["properties"]["type"]
+    assert type_schema["anyOf"][0]["enum"] == ["watering", "fertilizing", "planting", "pruning", "pest-treatment"]
+    with pytest.raises(ValidationError):
+        BatchTaskSuggestion(gardenId=None, type="sowing", dueDate=None, targetScope=None)
+
+
+SEED_SETTINGS = {"cityId": "montreal", "shiftWeeks": -1, "crops": ["tomato", "leek"]}
+
+
+def test_seed_settings_round_trip_and_can_be_cleared(client):
+    payload = {**workspace_payload(), "seedSettings": SEED_SETTINGS}
+    url = "/workspaces/local-workspace-1"
+
+    assert client.put(f"{url}/import", json=payload).json() == {**payload, "revision": 0}
+    assert client.get(url).json()["seedSettings"] == SEED_SETTINGS
+
+    changed = {**payload, "revision": 0, "seedSettings": {**SEED_SETTINGS, "cityId": "ottawa", "crops": []}}
+    saved = client.put(url, json=changed)
+    assert saved.status_code == 200
+    assert saved.json()["seedSettings"] == changed["seedSettings"]
+
+    without = {key: value for key, value in changed.items() if key != "seedSettings"} | {"revision": 1}
+    assert "seedSettings" not in client.put(url, json=without).json()
+
+
+@pytest.mark.parametrize(
+    "broken",
+    [{"cityId": ""}, {"shiftWeeks": 3}, {"shiftWeeks": 0.5}, {"crops": ["leek", "leek"]}, {"crops": [""]}, {"extra": 1}],
+)
+def test_broken_seed_settings_are_rejected(client, broken):
+    payload = {**workspace_payload(), "seedSettings": {**SEED_SETTINGS, **broken}}
+    assert client.put("/workspaces/local-workspace-1/import", json=payload).status_code == 422
+
+
+def test_seed_settings_migration_goes_up_and_down(tmp_path):
+    url = f"sqlite+pysqlite:///{tmp_path / 'garden.db'}"
+    config = Config(str(Path(__file__).parents[1] / "alembic.ini"))
+    config.set_main_option("sqlalchemy.url", url)
+    columns = lambda: {column["name"] for column in inspect(create_engine(url)).get_columns("workspaces")}  # noqa: E731
+
+    command.upgrade(config, "head")
+    assert "seed_settings" in columns()
+    command.downgrade(config, "20261121_11")
+    assert "seed_settings" not in columns()
+    command.upgrade(config, "head")
+    assert "seed_settings" in columns()
 
 
 def test_migration_adds_and_removes_the_detail_columns(tmp_path):

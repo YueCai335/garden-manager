@@ -102,6 +102,7 @@ export function useWorkspaceSync() {
                 const backup = copy && {
                   version: copy.version, selectedGardenId: copy.selectedGardenId, gardens: copy.gardens,
                   careEvents: copy.careEvents, careTasks: copy.careTasks,
+                  ...(copy.seedSettings ? { seedSettings: copy.seedSettings } : {}),
                 };
                 setMissingWorkspace({ id: savedServerWorkspaceId, raw, backup });
                 setStorageError("");

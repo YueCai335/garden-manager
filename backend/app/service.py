@@ -486,6 +486,7 @@ def resolve_care_note_target(garden: CareNoteGarden, target_scope: str | None, t
 def write_workspace(workspace: Workspace, payload: WorkspaceImport) -> None:
     workspace.schema_version = payload.version
     workspace.selected_garden_external_id = payload.selected_garden_id
+    workspace.seed_settings = payload.seed_settings.model_dump(by_alias=True) if payload.seed_settings else None
     workspace.gardens.clear()
     workspace.care_events.clear()
     workspace.care_tasks.clear()
@@ -633,6 +634,7 @@ def workspace_response(workspace: Workspace) -> dict:
         "gardens": [garden_response(garden) for garden in workspace.gardens],
         "careEvents": [workspace_care_event_response(event) for event in workspace.care_events],
         "careTasks": [workspace_care_task_response(task) for task in workspace.care_tasks],
+        **({"seedSettings": workspace.seed_settings} if workspace.seed_settings else {}),
     }
 
 

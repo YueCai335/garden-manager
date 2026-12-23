@@ -332,5 +332,6 @@
 .notePillDots i[data-type="planting"] { background: var(--color-care-planting); }
 .notePillDots i[data-type="pruning"] { background: var(--color-care-pruning); }
 .notePillDots i[data-type="pest-treatment"] { background: var(--color-care-pest-treatment); }
+.notePillDots i[data-type="sowing"] { background: var(--color-care-sowing); }
 .notePillDots i:not([data-type]) { background: var(--color-ink-subtle); }
 a.noteTextButton { display: inline-flex; align-items: center; text-decoration: none; }

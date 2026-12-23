@@ -1,12 +1,15 @@
 from datetime import date as Date
-from typing import Literal, get_args
+from typing import Annotated, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 GardenAreaKind = Literal["raised-bed", "in-ground", "container", "greenhouse"]
 CropFamily = Literal["nightshade", "brassica", "cucurbit", "legume", "allium", "root", "leafy", "other"]
-CareType = Literal["watering", "fertilizing", "planting", "pruning", "pest-treatment"]
+CareType = Literal["watering", "fertilizing", "planting", "pruning", "pest-treatment", "sowing"]
+# The batch note's own list. It is part of the evaluated AI contract, so a new care type does not
+# reach the model by itself (ADR-0090 added sowing without changing the note).
+BatchNoteCareType = Literal["watering", "fertilizing", "planting", "pruning", "pest-treatment"]
 # The AI note extraction still reads only these two until its contract changes (ADR-0085, plan N3).
 NoteCareType = Literal["watering", "fertilizing"]
 TargetScope = Literal["all-gardens", "garden", "planting-area", "plant-group"]
@@ -126,6 +129,7 @@ CARE_DETAIL_FIELDS: dict[str, tuple[str, ...]] = {
     "planting": ("plant_name", "plant_count"),
     "pruning": ("prune_detail",),
     "pest-treatment": ("pest_problem", "pest_treatment"),
+    "sowing": ("plant_name", "plant_count"),
 }
 ALL_CARE_DETAIL_FIELDS = tuple(field for fields in CARE_DETAIL_FIELDS.values() for field in fields)
 
@@ -246,6 +250,23 @@ class GardenInput(ApiModel):
         return self
 
 
+SeedId = Annotated[str, Field(min_length=1, max_length=60)]
+
+
+class SeedSettings(ApiModel):
+    """The Seeds page's choices (ADR-0090). The web app owns the city and crop lists, so IDs are opaque here."""
+
+    city_id: SeedId = Field(serialization_alias="cityId", validation_alias="cityId")
+    shift_weeks: int = Field(ge=-2, le=2, strict=True, serialization_alias="shiftWeeks", validation_alias="shiftWeeks")
+    crops: list[SeedId] = Field(max_length=100)
+
+    @model_validator(mode="after")
+    def crops_are_unique(self):
+        if len(set(self.crops)) != len(self.crops):
+            raise ValueError("seed crops must be unique")
+        return self
+
+
 class WorkspaceImport(ApiModel):
     workspace_id: str = Field(min_length=1, max_length=120, serialization_alias="workspaceId", validation_alias="workspaceId")
     version: Literal[10]
@@ -253,6 +274,7 @@ class WorkspaceImport(ApiModel):
     gardens: list[GardenInput] = Field(min_length=1)
     care_events: list[WorkspaceCareEventInput] = Field(serialization_alias="careEvents", validation_alias="careEvents")
     care_tasks: list[WorkspaceCareTaskInput] = Field(serialization_alias="careTasks", validation_alias="careTasks")
+    seed_settings: SeedSettings | None = Field(default=None, serialization_alias="seedSettings", validation_alias="seedSettings")
 
     @model_validator(mode="after")
     def garden_ids_and_selection_are_valid(self):

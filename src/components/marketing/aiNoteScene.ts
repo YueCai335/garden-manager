@@ -139,7 +139,7 @@ export function finalNoteState(sample: NoteSample): NoteShowcaseState {
 
 /** The care type names the note page uses (careTypeName in careLabels), kept here so the landing bundle stays small. */
 export const recordTypeName: Record<CareEventType, string> = {
-  watering: "Watering", fertilizing: "Fertilizing", planting: "Planting", pruning: "Pruning", "pest-treatment": "Pest treatment",
+  watering: "Watering", fertilizing: "Fertilizing", planting: "Planting", pruning: "Pruning", "pest-treatment": "Pest treatment", sowing: "Sowing",
 };
 
 /** "Watering in Backyard, Pest treatment in Allotment…", for the stage's accessible name. */

@@ -27,6 +27,8 @@ class Workspace(Base):
     # Bumped on every successful save; clients echo it back so a stale
     # snapshot cannot silently overwrite a newer one.
     revision: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0", default=0)
+    # The Seeds page's choices (ADR-0090); null until the gardener sets the page up.
+    seed_settings: Mapped[dict | None] = mapped_column(JsonValue, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     gardens: Mapped[list["Garden"]] = relationship(
         back_populates="workspace", cascade="all, delete-orphan", order_by="Garden.position"

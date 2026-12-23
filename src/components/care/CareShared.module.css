@@ -28,6 +28,7 @@ span.tick { cursor: default; }
 .careIcon[data-type="planting"] { color: var(--color-care-planting); }
 .careIcon[data-type="pruning"] { color: var(--color-care-pruning); }
 .careIcon[data-type="pest-treatment"] { color: var(--color-care-pest-treatment); }
+.careIcon[data-type="sowing"] { color: var(--color-care-sowing); }
 .rowTitle { font-size: 15px; font-weight: 600; line-height: 1.35; }
 .row[data-done] .rowTitle { text-decoration: line-through; font-weight: 500; color: var(--color-done-ink); }
 .row[data-done] .careIcon { opacity: 0.55; }
@@ -43,6 +44,7 @@ span.tick { cursor: default; }
 .onDark .careIcon[data-type="planting"] { color: var(--color-care-planting-on-dark); }
 .onDark .careIcon[data-type="pruning"] { color: var(--color-care-pruning-on-dark); }
 .onDark .careIcon[data-type="pest-treatment"] { color: var(--color-care-pest-treatment-on-dark); }
+.onDark .careIcon[data-type="sowing"] { color: var(--color-care-sowing-on-dark); }
 
 @media (prefers-reduced-motion: reduce) {
   .progressFill, .tickCircle { transition: none; }

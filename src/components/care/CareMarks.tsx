@@ -15,7 +15,7 @@ export function PlusIcon({ size = 16, strokeWidth = 1.8 }: { size?: number; stro
 
 const svg = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
-/** One shape per care type (ADR-0085), so the shape tells them apart, not only the colour. */
+/** One shape per care type (ADR-0085, ADR-0090), so the shape tells them apart, not only the colour. */
 const careTypeShapes: Record<CareEventType, ReactNode> = {
   // A drop.
   watering: <path d="M12 3.5c3 3.6 5.5 6.3 5.5 9.6a5.5 5.5 0 0 1-11 0c0-3.3 2.5-6 5.5-9.6z" />,
@@ -27,6 +27,8 @@ const careTypeShapes: Record<CareEventType, ReactNode> = {
   pruning: <><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12" /></>,
   // A bug.
   "pest-treatment": <><rect x="8" y="7" width="8" height="13" rx="4" /><path d="M12 7V4.5M9.5 4 8 2.5M14.5 4 16 2.5M8 11H4.5M8 15H4.5M16 11h3.5M16 15h3.5" /></>,
+  // A seedling in a pot.
+  sowing: <><path d="M6 13h12l-1.6 7.5H7.6z" /><path d="M12 13V8.5" /><path d="M12 8.5c0-3 2-5 5.5-5 0 3-2 5-5.5 5z" /></>,
 };
 
 export function CareIcon({ type, className }: { type: CareEventType; className?: string }) {
