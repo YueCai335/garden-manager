@@ -71,7 +71,7 @@ export function careDetailsFromForm(type: CareEventType, form: Partial<CareDetai
       details.fertilizerAmount = amount;
     } else if (field === "plantCount") {
       const count = Number(text);
-      if (!Number.isInteger(count) || count < 1 || count > MAX_PLANT_COUNT) return { error: `Enter a whole number of plants from 1 to ${MAX_PLANT_COUNT}.`, field };
+      if (!Number.isInteger(count) || count < 1 || count > MAX_PLANT_COUNT) return { error: `Enter a whole number of ${type === "sowing" ? "seeds" : "plants"} from 1 to ${MAX_PLANT_COUNT}.`, field };
       details.plantCount = count;
     } else {
       details[field] = text;
@@ -140,12 +140,13 @@ export function careFertilizerDetails(event: CareDetails) {
 
 /**
  * A record's or task's details as one short line, for example "Fish emulsion · 50 ml",
- * "2 plants", "Side shoots", or "Aphids · Soap spray". The plant name is in the title instead.
+ * "2 plants", "6 seeds", "Side shoots", or "Aphids · Soap spray". The plant name is in the title instead.
  */
 export function careDetailsText(record: CareDetails & { type: CareEventType }) {
   switch (record.type) {
     case "fertilizing": return careFertilizerDetails(record);
     case "planting": return record.plantCount ? `${record.plantCount} ${record.plantCount === 1 ? "plant" : "plants"}` : "";
+    case "sowing": return record.plantCount ? `${record.plantCount} ${record.plantCount === 1 ? "seed" : "seeds"}` : "";
     case "pruning": return record.pruneDetail ?? "";
     case "pest-treatment": return [record.pestProblem, record.pestTreatment].filter(Boolean).join(" · ");
     default: return "";

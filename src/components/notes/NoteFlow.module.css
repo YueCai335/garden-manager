@@ -56,6 +56,7 @@
 .flow [data-type="planting"] { --c: var(--color-care-planting); --cd: var(--color-care-planting-on-dark); }
 .flow [data-type="pruning"] { --c: var(--color-care-pruning); --cd: var(--color-care-pruning-on-dark); }
 .flow [data-type="pest-treatment"] { --c: var(--color-care-pest-treatment); --cd: var(--color-care-pest-treatment-on-dark); }
+.flow [data-type="sowing"] { --c: var(--color-care-sowing); --cd: var(--color-care-sowing-on-dark); }
 .dueChip i, .dot i, .type i { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--color-ink-subtle)); flex: none; }
 
 /* Fragments of the note: a record's sentence is underlined in its type's colour. */

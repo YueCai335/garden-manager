@@ -75,7 +75,7 @@ function CareTargetSelect<F extends CareForm | CareTaskForm>({ id, form, garden,
   );
 }
 
-/** Five icon pills for the care type (ADR-0085). They are radio buttons, so arrow keys move between them. */
+/** One icon pill per type, for the care type (ADR-0085). They are radio buttons, so arrow keys move between them. */
 function CareTypePicker({ name, value, onChange }: { name: string; value: CareEventType; onChange: (type: CareEventType) => void }) {
   return <fieldset className={`${styles.wide} ${styles.typePicker}`}>
     <legend>Care type</legend>
@@ -94,9 +94,9 @@ const detailIdPart: Record<CareDetailField, string> = {
   fertilizerProduct: "fertilizer-product", fertilizerAmount: "fertilizer-amount", fertilizerUnit: "fertilizer-unit",
   plantName: "plant-name", plantCount: "plant-count", pruneDetail: "prune-detail", pestProblem: "pest-problem", pestTreatment: "pest-treatment",
 };
-const detailLabel = (field: CareDetailField, tense: Tense) => ({
+const detailLabel = (type: CareEventType, field: CareDetailField, tense: Tense) => ({
   fertilizerProduct: "Fertilizer product", fertilizerAmount: "Fertilizer amount", fertilizerUnit: "Fertilizer unit",
-  plantName: "Plant", plantCount: "How many plants",
+  plantName: "Plant", plantCount: type === "sowing" ? "How many seeds" : "How many plants",
   pruneDetail: tense === "done" ? "What was cut" : "What to cut",
   pestProblem: "Problem", pestTreatment: tense === "done" ? "Treatment used" : "Treatment to use",
 })[field] + " (optional)";
@@ -114,7 +114,7 @@ function CareDetailFields({ type, form, prefix, tense, onChange }: {
     const id = careDetailId(prefix, field);
     const numeric = field === "fertilizerAmount" || field === "plantCount";
     return <FormField key={field} id={id} className="field">
-      <label htmlFor={id}>{detailLabel(field, tense)}</label>
+      <label htmlFor={id}>{detailLabel(type, field, tense)}</label>
       <input id={id} value={form[field] ?? ""} onChange={(event) => onChange(field, event.target.value)}
         {...(numeric ? { type: "number", min: field === "plantCount" ? "1" : "0", step: field === "plantCount" ? "1" : "any" } : {})}
         {...(detailPlaceholder[field] ? { placeholder: detailPlaceholder[field] } : {})} />

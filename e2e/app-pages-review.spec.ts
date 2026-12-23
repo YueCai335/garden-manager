@@ -23,6 +23,7 @@ const allowedHues = new Set([
   "180,225,238", "237,208,143", // watering and fertilizing icons on that glass (ADR-0080)
   "25,91,112", "219,238,244", // watering chip
   "128,91,23", "247,231,191", // fertilizing chip
+  "47,122,75", // sowing bars (ADR-0090)
 ]);
 
 async function huedColours(page: Page) {
@@ -52,6 +53,7 @@ async function huedColours(page: Page) {
 const pages = [
   { path: "/gardens", heading: "Gardens" },
   { path: "/care", heading: "Care" },
+  { path: "/seeds", heading: "Seeds" },
   { path: "/season", heading: /^Next Season/ },
   { path: "/notes", heading: "AI Garden Note" },
   { path: "/doctor", heading: "Plant Doctor" },
@@ -70,6 +72,7 @@ test.beforeEach(async ({ page }) => {
   const workspace = createSampleGardenWorkspace();
   const today = todayDate();
   workspace.careTasks = [-2, 0, 3].map((days) => ({ id: `review-${days}`, type: days ? "watering" : "fertilizing", dueDate: addDays(today, days), targetScope: "all-gardens", note: "" }));
+  workspace.seedSettings = { cityId: "montreal", shiftWeeks: 0, crops: ["eggplant", "tomato", "cucumber"] };
   await page.route("**/workspaces/app-pages-review", (route) => route.fulfill({ json: { ...workspace, workspaceId: "app-pages-review", revision: 0 } }));
   await page.addInitScript(() => localStorage.setItem("sun-aware-garden-planner:server-workspace-id:v1", "app-pages-review"));
 });

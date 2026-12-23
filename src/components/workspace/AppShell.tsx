@@ -15,7 +15,7 @@ import { AppFooter } from "./AppFooter";
 import styles from "./AppShell.module.css";
 
 // The L1 modules (ADR-0073). ADR-0087 keeps the release to the three garden modules.
-const modules = [[workspaceHomePath, "Gardens"], ["/care", "Care"], ["/season", "Next Season"]] as const;
+const modules = [[workspaceHomePath, "Gardens"], ["/care", "Care"], ["/seeds", "Seeds"], ["/season", "Next Season"]] as const;
 const OverviewNoteEntryContext = createContext<ReactNode>(null);
 type OpenGardenNote = (opener: HTMLButtonElement | null, options: { batchAvailable: boolean; gardenId?: string }) => void;
 const OpenGardenNoteContext = createContext<OpenGardenNote | null>(null);
@@ -76,7 +76,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => { observer.disconnect(); root.style.removeProperty("--app-header-height"); };
   }, []);
   const title = {
-    home: "Gardens", new: "Add garden", plan: garden?.name ?? "Garden Plan", care: "Care",
+    home: "Gardens", new: "Add garden", plan: garden?.name ?? "Garden Plan", care: "Care", seeds: "Seeds",
     season: "Next Season", notes: "AI Garden Note", guide: "Plant Guide", doctor: "Plant Doctor",
   }[route.module];
   const description = route.module === "season" ? "Choose what grows in each planting area. A bed rests from the crop families it grew in the last three seasons."
@@ -129,8 +129,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
     </header>
     <main id="workspace-content">
-      {/* Gardens and Care keep their h1 for screen readers and focus; their bands carry the visible title (ADR-0080, ADR-0081). */}
-      <div className={`${styles.context} ${route.module === "home" || route.module === "care" ? styles.contextHidden : ""} ${route.module === "season" ? styles.contextSeason : ""}`}>
+      {/* Gardens, Care, and Seeds keep their h1 for screen readers and focus; their bands carry the visible title (ADR-0080, ADR-0081, ADR-0090). */}
+      <div className={`${styles.context} ${["home", "care", "seeds"].includes(route.module) ? styles.contextHidden : ""} ${route.module === "season" ? styles.contextSeason : ""}`}>
         {crumbs && <div className={styles.crumbs}>
           <ButtonLink href={workspaceHomePath} shape="pill" className={styles.allGardens}><span aria-hidden="true">←</span>All gardens</ButtonLink>
           <nav aria-label="Breadcrumb" className={styles.breadcrumb}>

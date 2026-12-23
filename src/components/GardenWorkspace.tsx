@@ -63,6 +63,7 @@ import setupStyles from "./editor/Setup.module.css";
 import { useGuidedSetup } from "@/hooks/useGuidedSetup";
 import { SLOW_LOAD_HINT, useSlowLoadHint } from "@/hooks/useSlowLoadHint";
 import { advanceSetup, gardenSizePresets, goToStep, minimumGardenSize, setupSummary, startSetup, type SetupStep } from "@/lib/guidedSetup";
+import { Seeds } from "@/components/seeds/Seeds";
 import { updateCareOwner, workspaceCareGarden, type CareOwner } from "@/lib/careViews";
 import editorStyles from "./editor/Editor.module.css";
 
@@ -85,7 +86,7 @@ export function GardenWorkspace({ route }: { route: WorkspaceRoute }) {
   // The guided first-run setup in progress, if any (ADR-0072, phase G6).
   const [setup, setSetup] = useGuidedSetup();
   const page = {
-    name: ({ home: "home", new: "gardenSetup", plan: "management", care: "careLog", season: "seasonPlanner", notes: "aiGardenNote", guide: "plantKnowledge", doctor: "plantHealth" } as const)[route.module],
+    name: ({ home: "home", new: "gardenSetup", plan: "management", care: "careLog", seeds: "seeds", season: "seasonPlanner", notes: "aiGardenNote", guide: "plantKnowledge", doctor: "plantHealth" } as const)[route.module],
     view: careView(search.get("view")),
   };
   const navigate = (href: string, replace = false) => {
@@ -667,7 +668,7 @@ export function GardenWorkspace({ route }: { route: WorkspaceRoute }) {
       <ButtonLink href={workspaceHomePath}>Return to overview</ButtonLink>
     </section>
   </div>;
-  if (!workspace && ["home", "new", "plan", "care", "season"].includes(route.module)) {
+  if (!workspace && ["home", "new", "plan", "care", "seeds", "season"].includes(route.module)) {
     const onboarding = (
       <Onboarding
         newGardenName={newGardenName}
@@ -699,6 +700,8 @@ export function GardenWorkspace({ route }: { route: WorkspaceRoute }) {
             onCreate={workspace ? addGarden : createFirstGarden}
             onCancel={() => confirmDiscard(Boolean(newGardenName), () => { setNewGardenName(""); returnToDashboard(); })}
           />
+        ) : page.name === "seeds" && workspace ? (
+          <Seeds workspace={workspace} onUpdate={(update) => setWorkspace((current) => current && update(current))} />
         ) : page.name === "seasonPlanner" ? (
           <SeasonPlanner
             notice={message}

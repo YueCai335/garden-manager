@@ -307,6 +307,8 @@ export const careDetailFields: Record<CareEventType, readonly CareDetailField[]>
   planting: ["plantName", "plantCount"],
   pruning: ["pruneDetail"],
   "pest-treatment": ["pestProblem", "pestTreatment"],
+  // For sowing, plantCount is the number of seeds (ADR-0090).
+  sowing: ["plantName", "plantCount"],
 };
 export const allCareDetailFields = Object.values(careDetailFields).flat();
 export const MAX_PLANT_COUNT = 999;
@@ -373,12 +375,22 @@ export type Garden = {
   careTasks: CareTask[];
   healthRecords: HealthRecord[];
 };
+/** The Seeds page's choices (ADR-0090). IDs the app no longer knows are kept and ignored. */
+export type SeedSettings = {
+  cityId: string;
+  /** Whole weeks the garden runs behind (+) or ahead of (−) the city. */
+  shiftWeeks: number;
+  crops: string[];
+};
+export const MAX_SEED_SHIFT_WEEKS = 2;
 export type GardenWorkspace = {
   version: 10;
   selectedGardenId: string;
   gardens: Garden[];
   careEvents: CareEvent[];
   careTasks: CareTask[];
+  /** Missing until the gardener sets up Seeds. */
+  seedSettings?: SeedSettings;
 };
 
 type PreHealthGarden = Omit<Garden, "healthRecords">;
@@ -1146,6 +1158,20 @@ function migrateVersion7GardenWorkspace(
   };
 }
 
+function isSeedSettings(value: unknown): value is SeedSettings {
+  if (!value || typeof value !== "object") return false;
+  const settings = value as Partial<SeedSettings>;
+  const isId = (id: unknown) => typeof id === "string" && Boolean(id.trim());
+  return (
+    isId(settings.cityId) &&
+    Number.isInteger(settings.shiftWeeks) &&
+    Math.abs(settings.shiftWeeks as number) <= MAX_SEED_SHIFT_WEEKS &&
+    Array.isArray(settings.crops) &&
+    settings.crops.every(isId) &&
+    new Set(settings.crops).size === settings.crops.length
+  );
+}
+
 function isGardenWorkspace(value: unknown): value is GardenWorkspace {
   if (!value || typeof value !== "object") return false;
   const workspace = value as Partial<GardenWorkspace>;
@@ -1158,7 +1184,8 @@ function isGardenWorkspace(value: unknown): value is GardenWorkspace {
     Array.isArray(workspace.careEvents) &&
     workspace.careEvents.every(isGlobalCareEvent) &&
     Array.isArray(workspace.careTasks) &&
-    workspace.careTasks.every(isGlobalCareTask)
+    workspace.careTasks.every(isGlobalCareTask) &&
+    (workspace.seedSettings === undefined || isSeedSettings(workspace.seedSettings))
   );
 }
 

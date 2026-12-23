@@ -18,6 +18,10 @@ plan the next season, and ask source-grounded plant questions.
 
 <img width="1000" alt="Rotation sheet: one row per planting area with its recent crops, the families it rests from, a dark 2027 plan column, and a numbered map" src="docs/screenshots/season-rotation.png" />
 
+**Seeds** — when to start each chosen vegetable indoors, from 30 years of local weather. One bar per vegetable and one line for today show what is over, what to sow now, and what is still to come.
+
+<img width="1000" alt="Sowing calendar for Montréal on April 2: six vegetables with their sowing periods, a Today line across every row, and buttons to record a sowing or add a reminder" src="docs/screenshots/seeds-calendar.png" />
+
 **Allocation Assistant (archived experiment)** — a tool-calling agent that drafted next season's plan. It read the planting history, checked a first plan (2 rotation warnings), revised it, and returned a draft with none. [ADR-0087](docs/decisions/0087-focus-the-portfolio-release-on-garden-operations-and-ai-notes.md) removed its **Plan with AI** entry from the app; this screenshot records its recorded run, and the code and evaluation stay in the repository ([docs/agent.md](docs/agent.md)).
 
 <img width="1000" alt="Allocation Assistant with a recorded run: request, draft per area, explanation, and three agent steps" src="docs/screenshots/allocation-assistant.png" />
@@ -27,9 +31,14 @@ plan the next season, and ask source-grounded plant questions.
 - **Garden operations:** multiple gardens, raised beds, in-ground beds,
   containers, and greenhouses on one metric plan canvas, with direct
   placement, autosave, undo, and a guided first-run setup.
-- **Current records:** plants, care history, recurring care tasks across five
-  care types (watering, fertilizing, planting, pruning, pest treatment), and
-  reviewable plant-health records.
+- **Current records:** plants, care history, recurring care tasks across six
+  care types (watering, fertilizing, planting, pruning, pest treatment, indoor
+  sowing), and reviewable plant-health records.
+- **Seed-starting calendar:** Seeds shows when to start each chosen vegetable
+  indoors in seven Canadian cities, with one line for today, reminders in Care,
+  and sowing records. A script computes the dates from 30 years of public
+  weather data; the app reads a committed file and makes no weather request
+  ([ADR-0090](docs/decisions/0090-add-a-seeds-module-with-a-local-sowing-calendar.md)).
 - **Seasonal planning:** crop-family rotation guidance by growing area and a
   separate next-season plan with companion-planting notes.
 - **Applied AI:** AI Garden Note splits one Chinese or English note about a
@@ -72,7 +81,9 @@ The API sleeps on the free tier, so the first request can take about a minute.
    **Add garden** starts the four-step guided setup on the same canvas.
 5. Return to **Gardens** and open **Next Season**. Each row shows what the area grew and which families it rests from;
    choose a plant on the dark 2027 column. A plant whose crop family the bed grew in the last three seasons is flagged.
-6. Open **Care** to create a task or record a completed care event.
+6. Open **Care** to create a task or record a completed care event. Open
+   **Seeds**, choose a city and vegetables, and select **Remind me** to add a
+   sowing task to Care.
 7. After completing [Enable local AI features](#enable-local-ai-features), write
    a note about a day's work on the Gardens page's **AI Garden Notes** card and
    select **Split into records**. Review the records grouped by garden, then

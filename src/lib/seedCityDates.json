@@ -1,0 +1,88 @@
+{
+  "source": "Environment and Climate Change Canada, climate-daily",
+  "years": [
+    1997,
+    2026
+  ],
+  "cities": [
+    {
+      "id": "montreal",
+      "name": "Montréal",
+      "stations": [
+        "7025250",
+        "7025251"
+      ],
+      "yearsUsed": 28,
+      "lastFrost": "05-09",
+      "warmNights": "05-23"
+    },
+    {
+      "id": "quebec-city",
+      "name": "Québec City",
+      "stations": [
+        "7016294",
+        "701S001"
+      ],
+      "yearsUsed": 29,
+      "lastFrost": "05-25",
+      "warmNights": "06-12"
+    },
+    {
+      "id": "ottawa",
+      "name": "Ottawa",
+      "stations": [
+        "6106000",
+        "6106001"
+      ],
+      "yearsUsed": 28,
+      "lastFrost": "05-17",
+      "warmNights": "05-29"
+    },
+    {
+      "id": "waterloo",
+      "name": "Waterloo",
+      "stations": [
+        "6144239",
+        "6149389",
+        "6149387",
+        "6149388"
+      ],
+      "yearsUsed": 29,
+      "lastFrost": "05-21",
+      "warmNights": "06-06"
+    },
+    {
+      "id": "toronto",
+      "name": "Toronto",
+      "stations": [
+        "6158733",
+        "6158731"
+      ],
+      "yearsUsed": 29,
+      "lastFrost": "05-03",
+      "warmNights": "05-24"
+    },
+    {
+      "id": "winnipeg",
+      "name": "Winnipeg",
+      "stations": [
+        "5023222",
+        "5023227"
+      ],
+      "yearsUsed": 19,
+      "lastFrost": "06-03",
+      "warmNights": "06-10"
+    },
+    {
+      "id": "vancouver",
+      "name": "Vancouver",
+      "stations": [
+        "1108447",
+        "1108395"
+      ],
+      "yearsUsed": 29,
+      "lastFrost": "04-15",
+      "warmNights": "05-24"
+    }
+  ]
+}

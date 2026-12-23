@@ -16,7 +16,7 @@ from .ai import (
     care_note_output_text, care_note_request_bytes, ENGLISH_NOT_COMPLETED_MARKERS,
     note_date_evidence, note_says_all_gardens, note_says_whole_garden,
 )
-from .schemas import ApiModel, CareNoteDraftRequest, CareType, TargetScope
+from .schemas import ApiModel, BatchNoteCareType, CareNoteDraftRequest, TargetScope
 from .service import CareNoteGarden, check_client_today, load_workspace, resolve_care_note_target, stored_care_note_garden
 
 # ADR-0085: one note holds up to 12 completed jobs across five care types.
@@ -36,7 +36,7 @@ class BatchEventExtraction(ApiModel):
     kind: FragmentKind
     source_text: str = Field(alias="sourceText", min_length=1, max_length=500)
     garden_name: str | None = Field(alias="gardenName", max_length=200)
-    type: CareType | None
+    type: BatchNoteCareType | None
     date: str | None = Field(max_length=10)
     target_scope: TargetScope | None = Field(alias="targetScope")
     target_name: str | None = Field(alias="targetName", max_length=200)
@@ -73,7 +73,7 @@ class BatchDetails(ApiModel):
 class BatchDraft(BatchDetails):
     source_text: str = Field(alias="sourceText")
     garden_id: str | None = Field(alias="gardenId")
-    type: CareType | None
+    type: BatchNoteCareType | None
     date: date | None
     target_scope: TargetScope | None = Field(alias="targetScope")
     growing_area_id: str | None = Field(default=None, alias="growingAreaId")
@@ -85,7 +85,7 @@ class BatchTaskSuggestion(BatchDetails):
     """A planned fragment's values for "Add as a task" (ADR-0085). The gardener reviews it in the task form."""
 
     garden_id: str | None = Field(alias="gardenId")
-    type: CareType | None
+    type: BatchNoteCareType | None
     due_date: date | None = Field(alias="dueDate")
     target_scope: TargetScope | None = Field(alias="targetScope")
     growing_area_id: str | None = Field(default=None, alias="growingAreaId")
@@ -117,7 +117,7 @@ def batch_output_schema() -> dict:
         "kind": {"type": "string", "enum": list(get_args(FragmentKind))},
         "sourceText": {"type": "string"},
         "gardenName": nullable("string"),
-        "type": nullable_enum(get_args(CareType)),
+        "type": nullable_enum(get_args(BatchNoteCareType)),
         "date": {**nullable("string"), "description": "YYYY-MM-DD"},
         "targetScope": nullable_enum(get_args(TargetScope)),
         "targetName": nullable("string"),
