@@ -26,6 +26,7 @@ export function LandingFooter() {
       <nav aria-labelledby="footer-project">
         <p id="footer-project" className={styles.footerHeading}>Project</p>
         <ul>
+          <li><Link href="/privacy">Privacy</Link></li>
           <li><a href={repository}>GitHub</a></li>
           <li><a href={`${repository}#readme`}>Architecture</a></li>
           <li><a href={`${repository}/tree/main/docs/decisions`}>Decision records</a></li>

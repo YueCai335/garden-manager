@@ -15,6 +15,12 @@ services:
         sync: false
       - key: PORTFOLIO_DEMO_MODE
         value: "true"
+      # Optional sign-in (ADR-0091). Both stay empty until the Data API is off.
+      # The secret key only deletes accounts; it never goes to Vercel or Git.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
       # Set only after ADR-0059 is accepted and deployment is approved.
       - key: OPENAI_API_KEY
         sync: false

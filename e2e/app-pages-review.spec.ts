@@ -86,7 +86,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     for (const { path, heading } of pages) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1, name: heading, exact: typeof heading === "string" })).toBeVisible();
-      await expect(page.getByText("All changes saved", { exact: true }).first()).toBeAttached();
+      await expect(page.getByText("Saved in this browser", { exact: true }).first()).toBeAttached();
       expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(244, 244, 243)");
       expect(await huedColours(page), `${path} uses a colour outside the ADR-0073 palette`).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);

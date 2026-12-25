@@ -1,0 +1,11 @@
+.page { display: flex; flex-direction: column; min-height: 100dvh; }
+.header { background: var(--color-app-bar); }
+.header div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 24px; width: min(var(--content-width), calc(100% - var(--workspace-gutters))); min-height: 68px; margin: auto; }
+.header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-app-bar-text); font-weight: 600; text-decoration: none; }
+.header a:hover { text-decoration: underline; }
+.header a:focus-visible { outline: 2px solid var(--color-app-bar-text); outline-offset: 2px; }
+.content { flex: 1 0 auto; width: min(680px, calc(100% - var(--workspace-gutters))); margin: 0 auto; padding: 48px 0; font-size: 16px; line-height: 1.6; }
+.content h1 { margin: 0 0 16px; color: var(--color-heading); font-size: 36px; font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; }
+.content h2 { margin: 32px 0 8px; color: var(--color-heading); font-size: 20px; }
+.content p { margin: 0; }
+.content a { color: var(--color-content-green); }

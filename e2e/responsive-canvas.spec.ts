@@ -25,7 +25,7 @@ for (const width of [390, 900, 1440]) {
     await openWorkspace(page);
     await page.getByRole("button", { name: "Load demo garden" }).click();
     await page.getByRole("link", { name: "Open Demo Garden" }).click();
-    await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
     const plan = planCanvas(page);
     await expectFittedCanvas(plan);
     await goToLevel(page, "Garden");
@@ -81,7 +81,7 @@ test("a mouse drags an area without a mode: snapped preview, Escape cancel, and 
   await openWorkspace(page);
   await page.getByRole("button", { name: "Load demo garden" }).click();
   await page.getByRole("link", { name: "Open Demo Garden" }).click();
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   // Areas move on the Planting areas level; Plants locks them (ADR-0075).
   await goToLevel(page, "Planting areas");
   await expect(page.getByRole("region", { name: "Planting areas" })).toContainText("Sample raised bed");
@@ -125,7 +125,7 @@ test("a mouse drags an area without a mode: snapped preview, Escape cancel, and 
   await expect.poll(read).toEqual({ revision: original.revision + 2, position: original.position });
   await page.getByRole("button", { name: "Redo", exact: true }).click();
   await expect.poll(read).toEqual({ revision: original.revision + 3, position: { x: 1.5, y: 1.3, rotationDegrees: area.planPlacement.rotationDegrees } });
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", { name: "Undo", exact: true })).toBeDisabled();
   await page.getByRole("link", { name: "Edit Sample raised bed" }).click();
@@ -140,7 +140,7 @@ for (const width of [390, 1440]) {
     await openWorkspace(page);
     await page.getByRole("button", { name: "Load demo garden" }).click();
     await page.getByRole("link", { name: "Open Demo Garden" }).click();
-    await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
     // A garden opens on Garden (ADR-0078); areas zoom on Plants.
     await goToLevel(page, "Plants");
     const surface = planSurface(page);
@@ -187,13 +187,13 @@ test("a rotated area stays zoomed after reload and Escape returns to the whole g
   await openWorkspace(page);
   await page.getByRole("button", { name: "Load demo garden" }).click();
   await page.getByRole("link", { name: "Open Demo Garden" }).click();
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   // Rotate on Planting areas, then open the same bed on Plants, where it zooms (ADR-0075).
   await goToLevel(page, "Planting areas");
   await page.getByRole("link", { name: "Edit Sample raised bed" }).click();
   await page.getByLabel("Rotation (degrees)").fill("30");
   await page.getByLabel("Rotation (degrees)").press("Enter");
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   await goToLevel(page, "Plants");
   await expect(page).toHaveURL(/\?area=demo-raised-bed$/);
   await page.reload();

@@ -67,8 +67,12 @@ and displayed citations.
 
 ## Current Boundaries
 
-- The app runs as a local, single-user workspace. Authentication and public
-  multi-user access are out of scope for the present implementation.
+- Sign-in is optional
+  ([ADR-0091](decisions/0091-add-optional-sign-in-with-owned-workspaces.md)).
+  Supabase Auth issues the access token; `backend/app/auth.py` verifies it and
+  checks the workspace's owner. A workspace without an owner opens for anyone
+  who has its random ID. One account owns one workspace, and gardens cannot be
+  shared.
 - The source-card corpus is intentionally small and reviewed. Broad web
   ingestion, treatment recommendations, and local regulatory guidance need a
   separate content-governance design.
@@ -85,8 +89,7 @@ keeps local AI and photo workflows outside the public environment. The
 deployment sequence is documented in
 [Portfolio Demo Deployment](portfolio-demo-deployment.md).
 
-A public multi-user release will add authentication, user authorization,
-durable object storage, backups, rate limits, AI-provider budgets, and
+A wider public release will add shared gardens, durable object storage, backups, rate limits, AI-provider budgets, and
 operational monitoring.
 
 ## Decision Records

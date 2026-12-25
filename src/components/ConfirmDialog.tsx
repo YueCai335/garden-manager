@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "./ui/Button";
 import styles from "./ConfirmDialog.module.css";
@@ -9,6 +9,8 @@ import { lockBodyScroll } from "@/lib/modalScrollLock";
 export type ConfirmDialogProps = {
   title?: string;
   message: string;
+  /** Extra content below the message, such as a link. */
+  children?: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
   tone?: "default" | "danger";
@@ -17,7 +19,7 @@ export type ConfirmDialogProps = {
   onCancel: () => void;
 };
 
-export function ConfirmDialog({ title, message, confirmLabel, cancelLabel = "Cancel", tone = "default", fallbackFocusId, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({ title, message, children, confirmLabel, cancelLabel = "Cancel", tone = "default", fallbackFocusId, onConfirm, onCancel }: ConfirmDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const confirm = useRef<HTMLButtonElement>(null);
@@ -58,6 +60,7 @@ export function ConfirmDialog({ title, message, confirmLabel, cancelLabel = "Can
     <div className={styles.content}>
       <h2 id={`${id}-title`}>{title ?? confirmLabel}</h2>
       <p id={`${id}-description`}>{message}</p>
+      {children}
       {error && <p role="alert" className={styles.error}>{error}</p>}
     </div>
     <div className={styles.actions}>

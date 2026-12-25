@@ -44,7 +44,7 @@ async function seedNote(page: Page, { backDate = todayDate() }: { backDate?: str
     } });
   });
   await openWorkspace(page);
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   return requests;
 }
 

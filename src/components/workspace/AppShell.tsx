@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useWorkspace } from "./WorkspaceProvider";
 import { SyncStatus } from "./SyncStatus";
+import { AccountControl } from "./AccountControl";
 import { gardenPath, routeFromPath, workspaceHomePath } from "@/lib/workspaceRoutes";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -126,6 +127,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span aria-hidden="true">+ </span>Note
         </button>
         <SyncStatus />
+        <AccountControl />
       </div>
     </header>
     <main id="workspace-content">

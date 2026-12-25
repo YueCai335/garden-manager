@@ -28,8 +28,8 @@
 .header :focus-visible { outline: 2px solid var(--color-app-bar-text); outline-offset: 2px; }
 .headerInner {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  grid-template-areas: "brand nav note sync";
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "brand nav note sync account";
   align-items: center;
   gap: 0 12px;
   width: min(var(--content-width), calc(100% - var(--workspace-gutters)));
@@ -96,6 +96,21 @@
 .syncDetails summary::after { content: "⌄"; }
 .syncDetails summary::-webkit-details-marker { display: none; }
 .syncDetails p { position: absolute; z-index: 5; right: 0; width: 230px; margin: 0; padding: 12px; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: 0 4px 16px rgb(24 24 26 / 12%); color: var(--color-text); white-space: normal; }
+/* Optional sign-in (ADR-0091): a white pill when signed out, the account's initial when signed in. */
+.account { grid-area: account; position: relative; }
+.account:empty { display: none; }
+.signIn, .avatar { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; border: 0; border-radius: var(--radius-pill); background: var(--color-app-bar-text); color: var(--color-app-bar-active-text); font-size: 15px; font-weight: 600; line-height: 1.2; cursor: pointer; }
+.signIn { padding: 8px 16px; }
+.avatar { width: 40px; text-transform: uppercase; list-style: none; }
+.avatar::-webkit-details-marker { display: none; }
+.accountPanel { position: absolute; z-index: 6; top: calc(100% + 8px); right: 0; display: grid; gap: 8px; width: min(280px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: 0 4px 16px rgb(24 24 26 / 12%); color: var(--color-text); font-size: 14px; }
+.accountPanel p { margin: 0; overflow-wrap: anywhere; }
+.accountPanel p + p { color: var(--color-ink-muted); }
+.accountPanel a { color: var(--color-ink-muted); }
+.accountPanel :focus-visible { outline-color: var(--color-content-green); }
+.accountNotice { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 12px; padding: 10px 14px; border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text); font-size: 14px; }
+.accountNotice p { flex: 1 1 280px; margin: 0; }
+.dialogNote { margin-top: 12px !important; font-size: 14px; color: var(--color-ink-muted); }
 .recovery { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 12px; padding: 10px 14px; border-radius: var(--radius-control); background: var(--color-warning-surface); color: var(--color-warning); font-size: 14px; overflow-wrap: anywhere; }
 .recovery p { margin: 2px 0 0; }
 .recovery > div:first-child { flex: 1 1 320px; min-width: 0; }
@@ -136,7 +151,7 @@
   .headerInner {
     grid-template-columns: minmax(0, 1fr) auto auto;
     /* Visual order follows the Tab order: Menu, then "+ Note". */
-    grid-template-areas: "brand toggle note" "nav nav nav" "sync sync sync";
+    grid-template-areas: "brand toggle note" "nav nav nav" "sync account account";
     gap: 0 8px;
     padding-block: 8px;
   }
@@ -145,6 +160,9 @@
   .headerInner .toggle { display: inline-flex; min-height: 44px; padding-inline: 14px; border-color: rgb(255 255 255 / 28%); border-radius: var(--radius-pill); background: transparent; color: var(--color-app-bar-text); font-size: 15px; font-weight: 500; }
   .headerInner .toggle:hover:not(:disabled) { border-color: rgb(255 255 255 / 45%); background: rgb(255 255 255 / 12%); }
   .note { min-height: 44px; }
+  .account { justify-self: end; }
+  .signIn, .avatar { min-height: 44px; }
+  .avatar { width: 44px; }
   .navigation { display: none; flex-wrap: wrap; padding-top: 8px; }
   .navigation.open { display: flex; }
   .navigation a { min-height: 44px; }

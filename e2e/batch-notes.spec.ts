@@ -29,7 +29,7 @@ for (const width of [390, 1440]) {
       if (!localStorage.getItem("sun-aware-garden-planner:garden-workspace:v1")) localStorage.setItem("sun-aware-garden-planner:garden-workspace:v1", JSON.stringify(workspace));
     }, fixture);
     await openWorkspace(page);
-    await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
     await openNoteEditor(page);
     const dialog = page.getByRole("dialog", { name: "Garden Note" });
     await expect(dialog).toBeVisible();
@@ -98,7 +98,7 @@ test("mobile review keeps six drafts and retries a failed save inside the dialog
   } }));
   await openWorkspace(page);
   await page.getByRole("button", { name: "Load demo garden" }).click();
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   await openNoteEditor(page);
   const dialog = page.getByRole("dialog", { name: "Garden Note" });
   await expect(dialog).toHaveCSS("width", "390px");

@@ -52,6 +52,12 @@ plan the next season, and ask source-grounded plant questions.
   and a paid evaluation against an enumerating baseline. The evaluation found
   valid drafts in 10 of 10 cases, all automatic checks passed in 7 of 10, and
   some explanations were inaccurate. See [the agent write-up](docs/agent.md).
+- **Optional accounts:** the app works without an account. A Google sign-in ties
+  the gardens to one account, so they open on every device and only for their
+  owner. FastAPI verifies each access token and checks ownership on every
+  workspace endpoint, and an account can be deleted with its gardens
+  ([ADR-0091](docs/decisions/0091-add-optional-sign-in-with-owned-workspaces.md)).
+  The hosted demo does not offer sign-in yet.
 - **Reliable persistence:** automatic PostgreSQL sync, revision-checked saves,
   and explicit conflict resolution when another tab saves first.
 - **Full-stack delivery:** Next.js, FastAPI, PostgreSQL, Alembic, pgvector,
@@ -230,9 +236,9 @@ pull requests and pushes to `main`.
 
 ## Product Boundaries
 
-- The application supports a single-user workspace with PostgreSQL persistence.
-  Account authentication and authorization remain outside the current release;
-  use generic data in the public demo.
+- One account owns one workspace. Shared gardens and merging two workspaces
+  remain outside the current release. A workspace made without an account opens
+  for anyone who has its random ID, so use generic data in it.
 - The portfolio demo deploys Garden, Care, and Season Planner workflows on
   Vercel, Render, and Supabase. It uses generic data and keeps AI and photo
   features in the local app.

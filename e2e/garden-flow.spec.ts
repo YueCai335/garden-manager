@@ -29,7 +29,7 @@ test("create a garden, save an edit, add and arrange an area, plan next season, 
   await page.getByLabel("Garden name").fill("E2E Kitchen Garden");
   // Garden details apply on Enter or when a field loses focus; there is no Save button (ADR-0072, G6).
   await page.getByLabel("Garden name").press("Enter");
-  await expect(page.getByText("All changes saved")).toBeVisible();
+  await expect(page.getByText("Saved in this browser")).toBeVisible();
 
   // On Planting areas, one click adds a standard raised bed in the first free spot and selects it
   // without zooming, so it can be placed against its neighbours (ADR-0072 G4, ADR-0075).
@@ -110,7 +110,7 @@ test("create a garden, save an edit, add and arrange an area, plan next season, 
 
   // Reload: the app restores from PostgreSQL (a server id is remembered).
   await page.reload();
-  await expect(page.getByText("All changes saved")).toBeVisible();
+  await expect(page.getByText("Saved in this browser")).toBeVisible();
   await expect(page).toHaveURL(/\/season$/);
   await expect(raisedBed.getByText("Kale", { exact: true })).toBeVisible();
 });

@@ -58,7 +58,7 @@ for (const width of [1440, 390]) {
     }
     await expect(page.getByText("Garden size set to 8 × 5 m.", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Undo", exact: true })).toBeEnabled();
-    await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath(`size-${width}.png`) });
     await expectNoSideScroll(page);
     await page.getByRole("button", { name: "Continue to planting areas" }).click();

@@ -12,6 +12,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@supabase/auth-js": "^2.121.0",
     "konva": "^10.3.2",
     "next": "^15.3.0",
     "react": "^19.0.0",

@@ -45,16 +45,23 @@ function useWorkspaceState() {
   };
   const hasUnsavedDrafts = careNoteBatch.hasDrafts || Object.values(areaDrafts).some((draft) => !sameAreaProperties(draft.values, draft.baseline)) || Object.values(plantDrafts).some(plantDraftIsDirty) || Object.values(dirty).some(Boolean) || Boolean(drafts["note:text"] || drafts["note:draft"]);
   const shouldWarnBeforeLeaving = hasUnsavedDrafts || sync.syncState === "local-error" || (Boolean(workspace) && sync.storageSource === "server" && !isSynced);
+  // Set only when the gardener already agreed to leave, or the edits are kept for the account (ADR-0091).
+  const leavingRef = useRef(false);
+  const leaveWithoutWarning = useCallback(() => {
+    leavingRef.current = true;
+    return () => { leavingRef.current = false; };
+  }, []);
   useEffect(() => {
     if (!shouldWarnBeforeLeaving) return;
     const warn = (event: BeforeUnloadEvent) => {
+      if (leavingRef.current) return;
       event.preventDefault();
       event.returnValue = "";
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [shouldWarnBeforeLeaving]);
-  return { ...sync, planHistory, careNoteBatch, singleNoteReceipt, setSingleNoteReceipt, message, setMessage, areaDrafts, plantDrafts, setPlantDrafts, setAreaDraft, discardDrafts, drafts, setDrafts, setDirty, requestRefs };
+  return { ...sync, hasUnsavedDrafts, leaveWithoutWarning, planHistory, careNoteBatch, singleNoteReceipt, setSingleNoteReceipt, message, setMessage, areaDrafts, plantDrafts, setPlantDrafts, setAreaDraft, discardDrafts, drafts, setDrafts, setDirty, requestRefs };
 }
 const WorkspaceContext = createContext<ReturnType<typeof useWorkspaceState> | null>(null);
 export function WorkspaceProvider({ children }: { children: ReactNode }) {

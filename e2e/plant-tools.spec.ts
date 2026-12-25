@@ -36,7 +36,7 @@ for (const width of [390, 1440]) {
 
     await openWorkspace(page);
     await page.getByRole("button", { name: "Load demo garden" }).click();
-    await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
     await page.goto("/doctor");
     await expect(page.getByRole("heading", { level: 1, name: "Plant Doctor" })).toBeVisible();
     await page.getByLabel("Choose a garden for this record").selectOption("demo-garden");
@@ -49,7 +49,7 @@ for (const width of [390, 1440]) {
     await page.screenshot({ path: testInfo.outputPath("doctor-review.png"), fullPage: true });
     await review.getByRole("button", { name: "Save health record" }).click();
     await expect(page.getByRole("region", { name: "Health history" })).toContainText("White powder on the lower leaves.");
-    await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
     expect(assessments).toBe(1);
 
     await page.goto("/guide");

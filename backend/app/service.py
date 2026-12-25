@@ -1,11 +1,13 @@
 import hashlib
 import json
+from collections.abc import Callable
 from datetime import date
 from math import sqrt
 from typing import NamedTuple
 
 from fastapi import HTTPException
-from sqlalchemy import select, update
+from sqlalchemy import or_, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from .ai import CareNoteExtractor, CareNoteProviderError, EmbeddingClient, PlantHealthAssessor, PlantKnowledgeAnswerer, complete_known_care_note_fields, drop_unsupported_garden_scope, settle_care_note_date
@@ -45,7 +47,7 @@ def load_workspace(session: Session, workspace_id: str) -> Workspace | None:
     raise HTTPException(status_code=503, detail="The workspace is being updated. Try again.")
 
 
-def import_workspace(session: Session, payload: WorkspaceImport) -> Workspace:
+def import_workspace(session: Session, payload: WorkspaceImport, owner_id: str | None = None) -> Workspace:
     fingerprint = import_fingerprint(payload)
     existing = load_workspace(session, payload.workspace_id)
     if existing:
@@ -61,11 +63,62 @@ def import_workspace(session: Session, payload: WorkspaceImport) -> Workspace:
         schema_version=payload.version,
         selected_garden_external_id=payload.selected_garden_id,
         import_hash=fingerprint,
+        owner_id=owner_id,
     )
     session.add(workspace)
-    write_workspace(workspace, payload)
-    session.commit()
+    try:
+        write_workspace(workspace, payload)
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        if owner_id is None or load_account_workspace(session, owner_id) is None:
+            raise
+        raise account_has_workspace() from error
     return load_workspace(session, payload.workspace_id)  # type: ignore[return-value]
+
+
+def account_has_workspace() -> HTTPException:
+    return HTTPException(status_code=409, detail="This account already has saved gardens.")
+
+
+def load_account_workspace(session: Session, account_id: str) -> Workspace | None:
+    workspace_id = session.scalar(select(Workspace.id).where(Workspace.owner_id == account_id))
+    return load_workspace(session, workspace_id) if workspace_id is not None else None
+
+
+def claim_workspace(session: Session, workspace_id: str, account_id: str) -> Workspace:
+    """Give a trial workspace to an account (ADR-0091). Repeating the claim changes nothing.
+
+    One conditional UPDATE decides the owner, so two accounts cannot both win.
+    """
+    try:
+        claimed = session.execute(
+            update(Workspace)
+            .where(Workspace.id == workspace_id, or_(Workspace.owner_id.is_(None), Workspace.owner_id == account_id))
+            .values(owner_id=account_id)
+        )
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        raise account_has_workspace() from error
+    if claimed.rowcount != 1:
+        raise HTTPException(status_code=404, detail="Workspace not found")
+    return load_workspace(session, workspace_id)  # type: ignore[return-value]
+
+
+def delete_account(session: Session, account_id: str, delete_user: Callable[[str], None]) -> None:
+    """Delete the account's gardens and its sign-in together (ADR-0091).
+
+    The gardens are deleted first but committed last: if the sign-in cannot be
+    deleted, nothing is. If the commit fails instead, the request can be
+    repeated, because a missing sign-in counts as deleted.
+    """
+    workspace = load_account_workspace(session, account_id)
+    if workspace is not None:
+        session.delete(workspace)
+        session.flush()
+    delete_user(account_id)
+    session.commit()
 
 
 def update_workspace(session: Session, payload: WorkspaceSave) -> dict:

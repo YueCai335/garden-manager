@@ -83,7 +83,7 @@ for (const viewport of viewports) {
       // Plants is one click from Garden, where a garden opens (ADR-0078); this run starts there.
       await page.goto("/gardens/demo-garden/plan?level=plants");
       await expect(page.getByRole("heading", { name: "Garden Plan" })).toBeVisible();
-      await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+      await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
       const surface = planSurface(page);
       await expect(surface).toHaveAttribute("data-zooming", "false");
       await surface.scrollIntoViewIfNeeded();

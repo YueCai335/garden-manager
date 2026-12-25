@@ -29,6 +29,8 @@ class Workspace(Base):
     revision: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0", default=0)
     # The Seeds page's choices (ADR-0090); null until the gardener sets the page up.
     seed_settings: Mapped[dict | None] = mapped_column(JsonValue, nullable=True)
+    # The Supabase account that owns this workspace (ADR-0091); null for a trial workspace.
+    owner_id: Mapped[str | None] = mapped_column(String(36), unique=True, index=True, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     gardens: Mapped[list["Garden"]] = relationship(
         back_populates="workspace", cascade="all, delete-orphan", order_by="Garden.position"

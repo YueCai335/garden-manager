@@ -94,8 +94,8 @@ for (const width of [390, 820, 900, 1440]) {
       await page.keyboard.press("Escape");
       await expect(page).toHaveURL(/\/plan\?level=areas$/);
     }
-    await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
-    // "All changes saved" can still show from an earlier save; wait for the server copy before reloading.
+    await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
+    // "Saved in this browser" can still show from an earlier save; wait for the server copy before reloading.
     const id = await page.evaluate(() => localStorage.getItem("sun-aware-garden-planner:server-workspace-id:v1"));
     await expect.poll(async () => {
       const response = await page.request.get(`http://127.0.0.1:8100/workspaces/${id}`);
@@ -146,7 +146,7 @@ test.describe("touch editing", () => {
     await openWorkspace(page);
     await page.getByRole("button", { name: "Load demo garden" }).tap();
     await page.getByRole("link", { name: "Open Demo Garden" }).tap();
-    await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
     // Plants locks the beds and offers no Move mode; Planting areas does (ADR-0075).
     await expect(page.getByRole("button", { name: "Move planting areas" })).toHaveCount(0);
     await goToLevel(page, "Planting areas");

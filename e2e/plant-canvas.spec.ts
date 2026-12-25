@@ -20,7 +20,7 @@ for (const width of [390, 1440]) {
     await openWorkspace(page);
     await page.getByRole("button", { name: "Load demo garden" }).click();
     await page.getByRole("link", { name: "Open Demo Garden" }).click();
-    await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
     // A garden opens on Garden (ADR-0078); plants are placed on Plants.
     await goToLevel(page, "Plants");
     await page.getByRole("link", { name: "Edit Sample raised bed" }).click();

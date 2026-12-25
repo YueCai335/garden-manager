@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { repositoryUrl as repository } from "@/components/marketing/landingFeatures";
 import styles from "./AppFooter.module.css";
 
@@ -13,6 +14,7 @@ export function AppFooter() {
       <p className={styles.brand}><strong>Garden Manager</strong> <span>· A portfolio project</span></p>
       <nav aria-label="Project">
         <ul className={styles.links}>
+          <li><Link href="/privacy">Privacy</Link></li>
           <li><a href={repository}>GitHub</a></li>
           <li><a href={`${repository}#readme`}>Architecture</a></li>
           <li><a href={`${repository}/tree/main/docs/decisions`}>Decision records</a></li>
