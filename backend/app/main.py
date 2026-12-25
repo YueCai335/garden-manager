@@ -23,9 +23,10 @@ from .ai import DEFAULT_CARE_NOTE_OPENAI_MODEL, CareNoteExtractor, CareNoteProvi
 from .care_note_public import REQUEST_ID_HEADER, new_request_id, public_care_note_draft, public_generation_available
 from .care_note_batch import CareNoteBatchDraftResponse, CareNoteBatchExtractor, OpenAICareNoteBatchExtractor, care_note_batch, configured_batch_extractor
 from .care_note_batch_public import public_batch_available, public_care_note_batch
+from .auth import check_workspace_access, current_account, delete_supabase_user, require_workspace_access, signed_in_account
 from .database import get_session
 from .schemas import CareNoteDraftRequest, CareNoteDraftResponse, HealthResponse, PlantHealthAssessmentRequest, PlantHealthAssessmentResponse, PlantKnowledgeAnswer, PlantKnowledgeQuestion, RotationGuidanceRequest, RotationGuidanceResponse, RuntimeConfigResponse, SeasonAllocationRequest, WorkspaceImport, WorkspaceSave
-from .service import care_note_draft, import_workspace, load_workspace, plant_health_assessment, plant_knowledge_answer, rotation_guidance, update_workspace, workspace_response
+from .service import care_note_draft, claim_workspace, delete_account, import_workspace, load_account_workspace, load_workspace, plant_health_assessment, plant_knowledge_answer, rotation_guidance, update_workspace, workspace_response
 
 def configure_agent_logging() -> None:
     """Emit the per-request usage records of the paid AI paths (ADR-0056, ADR-0059).
@@ -51,8 +52,8 @@ app.mount("/uploads", StaticFiles(directory=uploads_dir), name="uploads")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.getenv("FRONTEND_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(","),
-    allow_methods=["GET", "POST", "PUT"],
-    allow_headers=["Content-Type"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
     # Lets the browser read the public AI Garden Note request ID (ADR-0059).
     expose_headers=[REQUEST_ID_HEADER],
 )
@@ -186,18 +187,19 @@ def get_season_allocation_model() -> Iterator[ModelClient | None]:
         model.close()
 
 
-@app.put("/workspaces/{workspace_id}/import", status_code=status.HTTP_201_CREATED, tags=["workspaces"])
+@app.put("/workspaces/{workspace_id}/import", status_code=status.HTTP_201_CREATED, tags=["workspaces"], dependencies=[Depends(require_workspace_access)])
 def import_local_workspace(
     workspace_id: str,
     payload: WorkspaceImport,
+    account_id: str | None = Depends(current_account),
     session: Session = Depends(get_session),
 ):
     if workspace_id != payload.workspace_id:
         raise HTTPException(status_code=422, detail="workspaceId must match the path parameter")
-    return workspace_response(import_workspace(session, payload))
+    return workspace_response(import_workspace(session, payload, owner_id=account_id))
 
 
-@app.get("/workspaces/{workspace_id}", tags=["workspaces"])
+@app.get("/workspaces/{workspace_id}", tags=["workspaces"], dependencies=[Depends(require_workspace_access)])
 def get_workspace(workspace_id: str, session: Session = Depends(get_session)):
     workspace = load_workspace(session, workspace_id)
     if workspace is None:
@@ -209,6 +211,7 @@ def get_workspace(workspace_id: str, session: Session = Depends(get_session)):
     "/workspaces/{workspace_id}/gardens/{garden_id}/rotation-guidance",
     response_model=RotationGuidanceResponse,
     tags=["garden planning"],
+    dependencies=[Depends(require_workspace_access)],
 )
 def get_rotation_guidance(
     workspace_id: str,
@@ -249,6 +252,7 @@ def create_care_note_batch(
         return result
     if extractor is None:
         raise HTTPException(status_code=503, detail="AI Garden Note is unavailable. Enter records manually or try again later.")
+    check_workspace_access(session, workspace_id, current_account(request))
     return care_note_batch(session, workspace_id, payload, extractor, server_today)
 
 
@@ -286,12 +290,14 @@ def create_care_note_draft(
             raise
         response.headers[REQUEST_ID_HEADER] = request_id
         return draft
+    check_workspace_access(session, workspace_id, current_account(request))
     return care_note_draft(session, workspace_id, garden_id, payload, extractor, server_today=server_today)
 
 
 @app.post(
     "/workspaces/{workspace_id}/gardens/{garden_id}/plant-health/photos",
     tags=["plant health"],
+    dependencies=[Depends(require_workspace_access)],
 )
 async def upload_plant_health_photo(
     workspace_id: str,
@@ -321,6 +327,7 @@ async def upload_plant_health_photo(
     "/workspaces/{workspace_id}/gardens/{garden_id}/ai/plant-health-assessment",
     response_model=PlantHealthAssessmentResponse,
     tags=["AI"],
+    dependencies=[Depends(require_workspace_access)],
 )
 def create_plant_health_assessment(
     workspace_id: str,
@@ -337,6 +344,7 @@ def create_plant_health_assessment(
     "/workspaces/{workspace_id}/plant-knowledge/answer",
     response_model=PlantKnowledgeAnswer,
     tags=["AI"],
+    dependencies=[Depends(require_workspace_access)],
 )
 def create_plant_knowledge_answer(
     workspace_id: str,
@@ -353,12 +361,15 @@ def create_plant_knowledge_answer(
 def create_season_allocation(
     workspace_id: str,
     garden_id: str,
+    request: Request,
     payload: SeasonAllocationRequest,
     session: Session = Depends(get_session),
     model: ModelClient | None = Depends(get_season_allocation_model),
 ):
     # Unlike the other AI endpoints, this one runs in the portfolio demo too,
     # on the fixed demo garden and a cumulative run limit (ADR-0056).
+    if not is_portfolio_demo():
+        check_workspace_access(session, workspace_id, current_account(request))
     result = season_allocation(
         session,
         workspace_id,
@@ -373,7 +384,7 @@ def create_season_allocation(
     return camel_case_response(result)
 
 
-@app.put("/workspaces/{workspace_id}", tags=["workspaces"])
+@app.put("/workspaces/{workspace_id}", tags=["workspaces"], dependencies=[Depends(require_workspace_access)])
 def save_server_workspace(
     workspace_id: str,
     payload: WorkspaceSave,
@@ -382,3 +393,25 @@ def save_server_workspace(
     if workspace_id != payload.workspace_id:
         raise HTTPException(status_code=422, detail="workspaceId must match the path parameter")
     return update_workspace(session, payload)
+
+
+@app.get("/me/workspace", tags=["account"])
+def get_account_workspace(account_id: str = Depends(signed_in_account), session: Session = Depends(get_session)):
+    workspace = load_account_workspace(session, account_id)
+    if workspace is None:
+        raise HTTPException(status_code=404, detail="This account has no saved gardens")
+    return workspace_response(workspace)
+
+
+@app.post("/workspaces/{workspace_id}/claim", tags=["account"], dependencies=[Depends(require_workspace_access)])
+def claim_trial_workspace(
+    workspace_id: str,
+    account_id: str = Depends(signed_in_account),
+    session: Session = Depends(get_session),
+):
+    return workspace_response(claim_workspace(session, workspace_id, account_id))
+
+
+@app.delete("/me", status_code=status.HTTP_204_NO_CONTENT, tags=["account"])
+def delete_current_account(account_id: str = Depends(signed_in_account), session: Session = Depends(get_session)) -> None:
+    delete_account(session, account_id, delete_supabase_user)
