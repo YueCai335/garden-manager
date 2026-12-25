@@ -49,7 +49,7 @@ for (const size of sizes) {
       await expect(page.getByRole("heading", { name: "Gardens", level: 1 })).toBeVisible();
       await page.getByRole("button", { name: "Load demo garden" }).click();
       await expect(page.getByRole("link", { name: "Open Demo Garden" })).toBeVisible();
-      await expect(page.getByText("All changes saved", { exact: true }).first()).toBeAttached();
+      await expect(page.getByText("Saved in this browser", { exact: true }).first()).toBeAttached();
       await step(page, testInfo, size.name, "2-gardens");
 
       // 3. The Garden Plan canvas.
@@ -71,7 +71,7 @@ for (const size of sizes) {
       await step(page, testInfo, size.name, "5-draft");
       await dialog.getByRole("button", { name: "Save to Care History" }).last().click();
       await expect(dialog.getByText("Saved 1 record", { exact: true })).toBeVisible();
-      await expect(page.getByText("All changes saved", { exact: true }).first()).toBeAttached();
+      await expect(page.getByText("Saved in this browser", { exact: true }).first()).toBeAttached();
       await step(page, testInfo, size.name, "6-saved");
 
       // The record reached the backend.

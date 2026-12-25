@@ -30,7 +30,7 @@ test("a missing workspace can export and restore its browser copy without reusin
   await page.getByRole("button", { name: "Restore browser copy" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Restore browser copy" }).click();
   await expect(page).toHaveURL(/\/gardens$/);
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   const restoredId = await page.evaluate((key) => localStorage.getItem(key), serverKey);
   expect(restoredId).toBeTruthy();
   expect(restoredId).not.toBe(oldId);
@@ -45,7 +45,7 @@ test("a failed season save can be retried from another module without creating a
   const nextYear = new Date().getFullYear() + 1;
   await openWorkspace(page);
   await page.getByRole("button", { name: "Load demo garden" }).click();
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
 
   let writes = 0;
   await page.route("**/workspaces/*", async (route) => {
@@ -64,7 +64,7 @@ test("a failed season save can be retried from another module without creating a
   await page.getByRole("navigation", { name: "Workspace sections" }).getByRole("link", { name: "Gardens", exact: true }).click();
   await expect(page.getByText("Changes not synced", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Retry", exact: true }).click();
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   expect(writes).toBe(2);
 
   const workspaceId = await page.evaluate(() => localStorage.getItem("sun-aware-garden-planner:server-workspace-id:v1"));
@@ -83,7 +83,7 @@ test("a committed save with a lost response reloads the original record after a 
   const nextYear = new Date().getFullYear() + 1;
   await openWorkspace(page);
   await page.getByRole("button", { name: "Load demo garden" }).click();
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   const workspaceId = await page.evaluate(() => localStorage.getItem("sun-aware-garden-planner:server-workspace-id:v1"));
   expect(workspaceId).toBeTruthy();
   const workspaceUrl = `http://127.0.0.1:8100/workspaces/${workspaceId}`;
@@ -121,7 +121,7 @@ test("a committed save with a lost response reloads the original record after a 
   await expect(page.getByText("A newer version is available", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Reload latest", exact: true }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Discard unsynced changes and reload" }).click();
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   await expect(area.getByText("Kale", { exact: true })).toBeVisible();
   await page.reload();
   await expect(area.getByText("Kale", { exact: true })).toBeVisible();
@@ -134,7 +134,7 @@ test("a sync conflict clears Garden Plan undo history and says why", async ({ pa
   await openWorkspace(page);
   await page.getByRole("button", { name: "Load demo garden" }).click();
   await page.getByRole("link", { name: "Open Demo Garden" }).click();
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   const undo = page.getByRole("button", { name: "Undo", exact: true });
   await expect(undo).toBeDisabled();
   // Another tab has moved the server on: the next write is rejected as stale.

@@ -10,7 +10,7 @@ for (const width of [390, 1440]) {
     await page.getByRole("button", { name: "Load demo garden" }).click();
     await page.getByRole("link", { name: "Open Demo Garden" }).click();
     await openAreaProperties(page, "Sample raised bed");
-    await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
     let writes = 0;
     page.on("request", (request) => { if (request.method() === "PUT" && request.url().includes("/workspaces/")) writes += 1; });
     const trigger = page.getByRole("button", { name: "Delete area", exact: true });
@@ -48,7 +48,7 @@ for (const width of [390, 1440]) {
     await expect(dialog).not.toBeVisible();
     await expect(page.getByRole("heading", { name: "Garden Plan", exact: true })).toBeFocused();
     await expect(page.getByRole("link", { name: "Edit Sample raised bed" })).toHaveCount(0);
-    await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
     expect(writes).toBe(1);
     await page.reload();
     await expect(page.getByRole("link", { name: "Edit Sample raised bed" })).toHaveCount(0);
@@ -58,7 +58,7 @@ for (const width of [390, 1440]) {
 test("care form cancellation keeps drafts until explicit discard", async ({ page }) => {
   await openWorkspace(page);
   await page.getByRole("button", { name: "Load demo garden" }).click();
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   await page.goto("/care?view=tasks&location=demo-garden");
   await page.getByRole("button", { name: "Add task", exact: true }).click();
   await page.getByLabel("Note (optional)").fill("Keep this draft");

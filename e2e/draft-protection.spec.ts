@@ -60,7 +60,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
       await page.getByLabel("Plant type", { exact: true }).fill("Kale");
       await page.getByRole("button", { name: "Add", exact: true }).click();
     }
-    await expect(page.getByText("All changes saved")).toBeVisible();
+    await expect(page.getByText("Saved in this browser")).toBeVisible();
     const id = await page.evaluate(() => localStorage.getItem("sun-aware-garden-planner:server-workspace-id:v1"));
     await expect.poll(async () => {
       const response = await page.request.get(`http://127.0.0.1:8100/workspaces/${id}`);

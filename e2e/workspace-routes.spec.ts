@@ -42,7 +42,7 @@ test("deep links, browser history, and missing entities keep explicit garden con
 test("old garden Care and Next Season links land on the filtered modules, and Back skips them", async ({ page }) => {
   await openWorkspace(page);
   await page.getByRole("button", { name: "Load demo garden" }).click();
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
 
   // The server answers the old URL with a 307 before any page renders, so it never becomes a history entry.
   const response = await page.goto("/gardens/demo-garden/care?view=history");
@@ -85,7 +85,7 @@ test("mobile navigation preserves a note across routes without a model request",
   page.on("request", (request) => { if (request.url().includes("/ai/care-note-draft")) modelRequests += 1; });
   await openWorkspace(page);
   await page.getByRole("button", { name: "Load demo garden" }).click();
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   // Wait for batch drafting so "+ Note" opens the same session the Overview quick note shows (ADR-0085).
   await expect(page.getByRole("button", { name: "Split into records" })).toBeVisible();
   await page.getByRole("banner").getByRole("button", { name: "Note", exact: true }).click();
@@ -116,7 +116,7 @@ test("garden pages show one set of modules, a breadcrumb, and All gardens; the h
   await page.setViewportSize({ width: 1440, height: 900 });
   await openWorkspace(page);
   await page.getByRole("button", { name: "Load demo garden" }).click();
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   // The app bar stays the ADR-0073 deep green under its texture, never black.
   await expect(page.getByRole("banner")).toHaveCSS("background-color", "rgb(38, 74, 51)");
   await page.getByRole("link", { name: "Open Demo Garden" }).click();
@@ -160,7 +160,7 @@ test("the full header row fits without overlap from just above the Menu breakpoi
   await page.setViewportSize({ width: 1440, height: 800 });
   await openWorkspace(page);
   await page.getByRole("button", { name: "Load demo garden" }).click();
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Open Demo Garden" }).click();
   await expect(page).toHaveURL(/\/gardens\/demo-garden\/plan$/);
   // 1024 is the first width without Menu; 1279 is the last width of the compact header tier.
@@ -177,7 +177,7 @@ test("the full header row fits without overlap from just above the Menu breakpoi
         return { label: item.textContent?.trim() || item.tagName, left, right, top, bottom };
       });
     });
-    expect(boxes.map((box) => box.label)).toEqual(["Garden Manager", "Gardens", "Care", "Seeds", "Next Season", "+ Note", "All changes saved"]);
+    expect(boxes.map((box) => box.label)).toEqual(["Garden Manager", "Gardens", "Care", "Seeds", "Next Season", "+ Note", "Saved in this browser", "Sign in"]);
     for (let index = 1; index < boxes.length; index += 1) {
       expect(boxes[index].left, `${boxes[index - 1].label} overlaps ${boxes[index].label} at ${width}px`).toBeGreaterThanOrEqual(boxes[index - 1].right);
       expect(boxes[index].top, `${boxes[index].label} wraps to a second row at ${width}px`).toBeLessThan(boxes[0].bottom);

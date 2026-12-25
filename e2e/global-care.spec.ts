@@ -29,7 +29,7 @@ for (const width of [390, 1440]) {
     const strip = page.getByRole("region", { name: "History" });
     const gardenFilter = page.getByRole("group", { name: "Filter by garden" });
     await expect(strip.getByText("6 records", { exact: true })).toBeVisible();
-    await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
     await gardenFilter.getByRole("button", { name: "Back garden" }).click();
     await expect(page).toHaveURL(/\/care\?view=history&location=back$/);
     await expect(strip.getByText("3 records", { exact: true })).toBeVisible();
@@ -78,7 +78,7 @@ test("a tick on Care survives a reload and shows in History", async ({ page }) =
   await page.setViewportSize({ width: 1440, height: 900 });
   await seed(page);
   await page.goto("/care");
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   await page.getByRole("list", { name: /^To do/ }).getByRole("listitem").filter({ hasText: "Front task" }).getByRole("checkbox").click();
   await expect(page.getByRole("heading", { level: 2, name: "1 thing left today." })).toBeVisible();
   await expect.poll(async () => (await remote(page)).gardens.find((garden) => garden.id === "front")!.careTasks).toHaveLength(0);
@@ -110,7 +110,7 @@ test("Care adds a pruning task with its detail, ticks it, and History filters it
   await page.setViewportSize({ width: 1440, height: 900 });
   await seed(page);
   await page.goto("/care");
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Add task" }).click();
   const dialog = page.getByRole("dialog", { name: "Add care task" });
   await dialog.getByLabel("Task location").selectOption("back");

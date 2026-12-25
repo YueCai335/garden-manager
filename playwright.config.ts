@@ -20,6 +20,12 @@ export default defineConfig({
   },
   webServer: [
     {
+      command: "if [ -x backend/.venv/bin/python ]; then exec backend/.venv/bin/python e2e/fake_supabase.py; else exec python e2e/fake_supabase.py; fi",
+      url: "http://127.0.0.1:8200/health",
+      timeout: 30_000,
+      reuseExistingServer: false,
+    },
+    {
       command: "sh e2e/start-backend.sh",
       url: "http://127.0.0.1:8100/health",
       timeout: 120_000,
@@ -33,6 +39,9 @@ export default defineConfig({
       env: {
         WATCHPACK_POLLING: "true",
         NEXT_PUBLIC_API_BASE_URL: "http://127.0.0.1:8100",
+        // Turns on the optional sign-in, against the stand-in above (ADR-0091).
+        NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:8200",
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "e2e-publishable",
         NEXT_DIST_DIR: ".next-e2e",
         // "Load demo garden" gives the specs the small sample garden, not the showcase
         // (ADR-0077). Specs that seed storage call createSampleGardenWorkspace themselves.

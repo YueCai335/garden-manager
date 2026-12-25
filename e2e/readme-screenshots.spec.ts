@@ -32,7 +32,7 @@ test.beforeEach(async ({ page }) => {
 
 test("Garden Plan", async ({ page }) => {
   await page.goto("/gardens/demo-garden/plan");
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   await expect(planSurface(page)).toHaveAttribute("data-zooming", "false");
   await page.locator('[data-mode="wide"]').screenshot({ path: "docs/screenshots/garden-plan.png" });
 });
@@ -41,7 +41,7 @@ test("Next Season rotation sheet", async ({ page }) => {
   await page.goto("/season?garden=demo-garden");
   const plans = page.getByRole("region", { name: "Planting plans" });
   await expect(plans.getByRole("group")).toHaveCount(3);
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   await plans.screenshot({ path: "docs/screenshots/season-rotation.png" });
 });
 
@@ -54,7 +54,7 @@ test("Seeds calendar", async ({ page }) => {
     localStorage.setItem(key, JSON.stringify(workspace));
   });
   await page.goto("/seeds");
-  await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sow lettuce and tomato now" })).toBeVisible();
   await page.locator("main > div").last().screenshot({ path: "docs/screenshots/seeds-calendar.png" });
 });

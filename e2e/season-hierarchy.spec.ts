@@ -24,7 +24,7 @@ for (const width of [390, 1440]) {
     // An L1 page has no plan-level garden switcher or breadcrumb, and nothing folds.
     await expect(page.locator("#workspace-garden")).toHaveCount(0);
     await expect(page.locator("#workspace-content summary")).toHaveCount(0);
-    await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
     const id = await page.evaluate(() => localStorage.getItem("sun-aware-garden-planner:server-workspace-id:v1"));
     const workspaceUrl = `http://127.0.0.1:8100/workspaces/${id}`;
     const initial = await page.request.get(workspaceUrl);
@@ -42,7 +42,7 @@ for (const width of [390, 1440]) {
     await page.keyboard.press("Enter");
     await expect(sheet.getByText("1 of 3 areas planned")).toBeVisible();
     await expect(row.getByRole("button", { name: "Add a plant to Sample raised bed" })).toBeFocused();
-    await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
     const response = await page.request.get(workspaceUrl);
     expect(response.ok()).toBe(true);
     const saved = await response.json();

@@ -8,7 +8,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 768, height: 1024
       if (viewport.width < 1024) await page.getByRole("button", { name: "Menu", exact: true }).click();
       await page.getByRole("navigation", { name: "Workspace sections" }).getByRole("link", { name, exact: true }).click();
     };
-    const saved = page.getByText("All changes saved", { exact: true });
+    const saved = page.getByText("Saved in this browser", { exact: true });
     const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     const tomato = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Tomato" }) });
     await page.setViewportSize(viewport);
