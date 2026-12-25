@@ -288,6 +288,48 @@ redeploy; the demo then shows its preview again. A Blueprint sync resets the
 values to the closed ones in `render.yaml`. Never lower or delete the budget
 rows.
 
+## Open the Optional Sign-In
+
+Sign-in ([ADR-0091](decisions/0091-add-optional-sign-in-with-owned-workspaces.md))
+is hidden until Vercel has its two settings. Follow this order.
+
+1. **Close the Data API.** In Supabase, open the
+   [Data API settings](https://supabase.com/dashboard/project/_/integrations/data_api/settings)
+   and turn **Enable Data API** off. The app does not use it. Left on, it could
+   serve the gardens to anyone with the publishable key.
+2. **Deploy the API.** Migration `20261224_13` adds the owner and turns on row
+   level security for every table. Confirm `/health/db` answers `200` and an
+   existing garden still loads and saves.
+3. **Check the signing key.** In Supabase, open **Project Settings > JWT Keys**.
+   The current key must be asymmetric with the ES256 (P-256) algorithm. The API
+   accepts no other algorithm.
+4. **Create the Google client.** In
+   [Google Cloud](https://console.cloud.google.com/auth/clients), create an
+   OAuth client of the type **Web application**. Request only `openid`, `email`,
+   and `profile`. Add the callback URL that Supabase shows on its
+   [Google provider page](https://supabase.com/dashboard/project/_/auth/providers?provider=Google)
+   as an authorized redirect URI. Publish the app so that any Google account can
+   sign in.
+5. **Turn on Google in Supabase.** Enter the client ID and secret on the same
+   provider page. Turn the email provider off.
+6. **Allow the return address.** In Supabase **Authentication > URL
+   Configuration**, set the site URL to the Vercel address and add
+   `https://your-project.vercel.app/auth/callback` to the redirect URLs.
+7. **Set the API's values.** In Render, set `SUPABASE_URL` to
+   `https://your-project-id.supabase.co` and `SUPABASE_SECRET_KEY` to the secret
+   key. The secret key can read and change everything: enter it in Render only.
+8. **Check the closed door.** Request
+   `https://your-project-id.supabase.co/rest/v1/workspaces?select=id` with the
+   publishable key in the `apikey` header. It must return no rows. Stop here if
+   it does.
+9. **Show the button.** In Vercel, set `NEXT_PUBLIC_SUPABASE_URL` and
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, then redeploy.
+10. **Walk through it.** Try a garden without an account, sign in, save it, open
+    it on a phone, sign out, and delete a test account.
+
+To hide sign-in, remove the two Vercel values and redeploy. Gardens that belong
+to an account stay saved and closed until sign-in returns.
+
 ## Local AI Demonstration
 
 Use the local Docker Compose setup when demonstrating AI or photo workflows.
