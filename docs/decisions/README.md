@@ -133,6 +133,7 @@ changes, mark the old record as superseded and add a new record.
 | [ADR-0088](0088-show-the-ai-note-on-the-landing-page-as-a-live-split.md) | Show the AI Note on the landing page as a live split | Accepted 2026-11-25, amended 2026-11-26 |
 | [ADR-0089](0089-show-the-season-planner-on-the-landing-page-as-a-rotation-sheet.md) | Show the Season Planner on the landing page as a rotation sheet | Accepted and implemented 2026-12-15 |
 | [ADR-0090](0090-add-a-seeds-module-with-a-local-sowing-calendar.md) | Add a Seeds module with a local sowing calendar | Accepted 2026-12-23, in progress |
+| [ADR-0091](0091-add-optional-sign-in-with-owned-workspaces.md) | Add optional sign-in with owned workspaces | Accepted 2026-12-24; built, not yet opened on the hosted demo |
 
 ## Interview Use
 

@@ -45,6 +45,8 @@ are recorded in
 [ADR-0087](decisions/0087-focus-the-portfolio-release-on-garden-operations-and-ai-notes.md).
 [ADR-0090](decisions/0090-add-a-seeds-module-with-a-local-sowing-calendar.md)
 adds Seeds, a local calendar for starting vegetables indoors.
+[ADR-0091](decisions/0091-add-optional-sign-in-with-owned-workspaces.md)
+adds an optional Google sign-in; the app stays open without an account.
 
 ### 1. Garden Operations Memory
 
@@ -135,7 +137,7 @@ portfolio release scope. **Retired** marks a prototype kept in Git history.
 | Frontend tests | Vitest, React Testing Library, Playwright | In use | Vitest and React Testing Library for unit and component behaviour; one Playwright end-to-end journey (create, save, plan next season, reload) against the real API and a fresh database, run in CI |
 | Backend tests | pytest | In use | Domain rules, APIs, persistence, crop rotation, and AI integration boundaries |
 | Observability | Structured logging, OpenTelemetry, CloudWatch | Planned | Error diagnosis, request tracing, performance evidence, and production monitoring |
-| Security | OAuth, authorization, rate limiting, secret management | Planned | Account access, private garden data, public-community controls, and protected external APIs |
+| Security | OAuth, authorization, rate limiting, secret management | Optional Google sign-in and workspace ownership built ([ADR-0091](decisions/0091-add-optional-sign-in-with-owned-workspaces.md)); the rest planned | Account access, private garden data, public-community controls, and protected external APIs |
 
 ### Adoption Rules
 
